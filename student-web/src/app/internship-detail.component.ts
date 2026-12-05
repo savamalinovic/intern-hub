@@ -1,3 +1,4 @@
+import { applicationStatusLabel } from './ui-labels';
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
@@ -16,6 +17,7 @@ interface Detail { internship: StudentInternship; application: StudentApplicatio
   templateUrl: './internship-detail.component.html'
 })
 export class InternshipDetailComponent {
+  readonly statusLabel = applicationStatusLabel;
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -44,7 +46,7 @@ export class InternshipDetailComponent {
         const id = Number(rawId);
         if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id < 1) {
           this.loading.set(false);
-          this.error.set(this.history ? 'Application not found.' : 'Internship not found.');
+          this.error.set(this.history ? 'Prijava nije pronađena.' : 'Praksa nije pronađena.');
           return of(null);
         }
         this.loading.set(true);
@@ -84,10 +86,10 @@ export class InternshipDetailComponent {
       error: (error: HttpErrorResponse) => {
         if (error.status === 409) {
           this.conflict.set(true);
-          this.error.set('You have already applied to this internship. Reload the details to see your current application.');
+          this.error.set('Već ste prijavljeni na ovu praksu. Učitajte detalje da vidite prijavu.');
         } else if (error.status === 404) {
           this.detail.update(detail => detail ? { ...detail, internship: { ...detail.internship, available: false } } : null);
-          this.error.set('This internship is no longer available for applications. Your existing applications remain in My applications.');
+          this.error.set('Praksa više nije dostupna za prijavljivanje. Poslate prijave ostaju u odjeljku Moje prijave.');
         } else this.fail(error);
       }
     });
@@ -98,8 +100,8 @@ export class InternshipDetailComponent {
       this.auth.clear();
       void this.router.navigate(['/login'], { queryParams: { expired: '1' } });
     } else if (error.status === 404) this.error.set(this.history
-      ? 'Application not found. Only your own applications are available here.'
-      : 'This internship is not available. Browse the current internships or check My applications for your earlier submissions.');
-    else this.error.set('The information is temporarily unavailable. Please try again.');
+      ? 'Prijava nije pronađena. Dostupne su samo vaše prijave.'
+      : 'Praksa nije dostupna. Pogledajte dostupne prakse ili ranije prijave u odjeljku Moje prijave.');
+    else this.error.set('Podaci trenutno nisu dostupni. Pokušajte ponovo.');
   }
 }

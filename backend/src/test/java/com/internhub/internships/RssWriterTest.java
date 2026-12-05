@@ -27,7 +27,7 @@ class RssWriterTest {
         var item = (org.w3c.dom.Element) xml.getElementsByTagName("item").item(0);
         assertThat(item.getElementsByTagName("title").item(0).getTextContent()).isEqualTo(internship.title());
         assertThat(item.getElementsByTagName("description").item(0).getTextContent())
-                .contains("Company: A &amp; B &lt;company&gt; 😀�", "&lt;script&gt;", "Use &lt;b&gt;Java&lt;/b&gt;", "A&amp;B", "2027-01-31")
+                .contains("Kompanija: A &amp; B &lt;company&gt; 😀�", "&lt;script&gt;", "Use &lt;b&gt;Java&lt;/b&gt;", "A&amp;B", "2027-01-31")
                 .doesNotContain("<script>", "<b>");
         assertThat(item.getElementsByTagName("link").item(0).getTextContent()).isEqualTo("http://localhost:8080/api/public/internships/7");
         var guid = (org.w3c.dom.Element) item.getElementsByTagName("guid").item(0);

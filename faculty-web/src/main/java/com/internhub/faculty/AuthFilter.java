@@ -27,6 +27,6 @@ public class AuthFilter implements Filter {
             request.setAttribute("role", user.path("role").asText());
             request.setAttribute("csrf", PortalSecurity.token(session));
             chain.doFilter(request, response);
-        } catch (IOException ex) { response.sendError(503, "The portal is temporarily unavailable. Please try again."); }
+        } catch (IOException ex) { response.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo."); }
     }
 }

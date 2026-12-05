@@ -39,7 +39,7 @@ export class PracticeListComponent {
         this.activeQuery = { ...(q ? { q } : {}), ...(page !== '0' ? { page } : {}) };
         if (q.length > 100 || !/^\d+$/.test(page) || !Number.isSafeInteger(Number(page)) || Number(page) > 2147483647) {
           this.loading.set(false);
-          this.error.set('The search address is invalid. Reset the search to continue.');
+          this.error.set('Adresa pretrage nije ispravna. Poništite pretragu.');
           return of(null);
         }
         this.loading.set(true);
@@ -84,7 +84,7 @@ export class PracticeListComponent {
     if (error.status === 401) {
       this.auth.clear();
       void this.router.navigate(['/login'], { queryParams: { expired: '1' } });
-    } else if (error.status === 400) this.error.set('The search could not be used. Reset the search and try again.');
-    else this.error.set('Your practices are temporarily unavailable. Please try again.');
+    } else if (error.status === 400) this.error.set('Pretraga nije ispravna. Poništite je i pokušajte ponovo.');
+    else this.error.set('Moje prakse trenutno nisu dostupne. Pokušajte ponovo.');
   }
 }

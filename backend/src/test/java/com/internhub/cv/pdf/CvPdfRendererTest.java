@@ -32,7 +32,7 @@ class CvPdfRendererTest {
         try (PDDocument document = Loader.loadPDF(renderer.render(cv, new Photo(bytes.toByteArray(), "image/png")))) {
             String text = new PDFTextStripper().getText(document);
             assertTrue(text.contains("ČĆŽŠĐ čćžšđ Љубав ?"), text);
-            for (String section : List.of("Europass Curriculum Vitae", "ABOUT ME", "WORK EXPERIENCE", "EDUCATION AND TRAINING", "PERSONAL SKILLS", "INTERESTS", "Internship", "Training")) {
+            for (String section : List.of("Europass biografija", "O MENI", "RADNO ISKUSTVO", "OBRAZOVANJE I USAVRŠAVANJE", "VJEŠTINE", "INTERESOVANJA", "Praksa", "Usavršavanje", "01.01.2020", "Trenutno")) {
                 assertTrue(text.contains(section), section);
             }
             boolean hasImage = false;
@@ -53,7 +53,7 @@ class CvPdfRendererTest {
             assertTrue(document.getNumberOfPages() > 1);
             String text = new PDFTextStripper().getText(document);
             assertTrue(text.contains("ENDMARKER"));
-            assertTrue(text.contains("Page " + document.getNumberOfPages()));
+            assertTrue(text.contains("Stranica " + document.getNumberOfPages()));
             assertTrue(text.replaceAll("\\s", "").contains(longWord));
             BoundsStripper bounds = new BoundsStripper();
             bounds.getText(document);

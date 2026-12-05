@@ -1,0 +1,507 @@
+{
+  "companies": [
+    {
+      "username": "company.demo",
+      "name": "Northstar Software",
+      "description": "Razvoj poslovnih veb-aplikacija i REST servisa.",
+      "email": "careers@example.test",
+      "address": "Banja Luka",
+      "internships": [
+        {
+          "title": "Praksa za testiranje Java servisa",
+          "description": "Pisanje automatizovanih provjera i pregled rezultata testiranja REST servisa.",
+          "requirements": "Osnovno poznavanje Jave i testiranja.",
+          "technologies": [
+            "Java",
+            "JUnit",
+            "Spring Boot"
+          ]
+        },
+        {
+          "title": "Praksa za razvoj mobilnih aplikacija",
+          "description": "Razvoj jednostavnih Android ekrana i povezivanje aplikacije s REST servisima.",
+          "requirements": "Poznavanje objektno orijentisanog programiranja.",
+          "technologies": [
+            "Kotlin",
+            "Android",
+            "REST"
+          ]
+        },
+        {
+          "title": "Praksa iz administracije baza podataka",
+          "description": "Priprema SQL upita, analiza strukture baze i provjera kvaliteta podataka.",
+          "requirements": "Osnovno poznavanje SQL-a.",
+          "technologies": [
+            "PostgreSQL",
+            "SQL"
+          ]
+        },
+        {
+          "title": "Praksa za razvoj REST API-ja",
+          "description": "Razvoj i dokumentovanje servisa za razmjenu poslovnih podataka.",
+          "requirements": "Poznavanje Jave i HTTP protokola.",
+          "technologies": [
+            "Java",
+            "Spring Boot",
+            "REST"
+          ]
+        },
+        {
+          "title": "Praksa za automatizaciju izgradnje",
+          "description": "Priprema skripti za izgradnju, provjeru i lokalno pokretanje aplikacija.",
+          "requirements": "Osnovno poznavanje Linuxa.",
+          "technologies": [
+            "Linux",
+            "Docker",
+            "Git"
+          ]
+        },
+        {
+          "title": "Praksa za tehničku podršku",
+          "description": "Analiza prijavljenih problema i priprema kratkih tehničkih uputstava.",
+          "requirements": "Strpljenje, jasna komunikacija i osnovno znanje SQL-a.",
+          "technologies": [
+            "SQL",
+            "Linux"
+          ]
+        }
+      ]
+    },
+    {
+      "username": "company.river",
+      "name": "River Labs",
+      "description": "Razvoj korisničkih interfejsa i mobilnih aplikacija.",
+      "email": "river@example.test",
+      "address": "Banja Luka",
+      "internships": [
+        {
+          "title": "Praksa za razvoj Angular interfejsa",
+          "description": "Izrada obrazaca i tabela u studentskoj veb-aplikaciji.",
+          "requirements": "Poznavanje HTML-a, CSS-a i TypeScripta.",
+          "technologies": [
+            "Angular",
+            "TypeScript",
+            "CSS"
+          ]
+        },
+        {
+          "title": "Praksa za React aplikacije",
+          "description": "Razvoj ponovo upotrebljivih komponenti i povezivanje s REST servisima.",
+          "requirements": "Osnovno poznavanje JavaScripta.",
+          "technologies": [
+            "React",
+            "JavaScript",
+            "REST"
+          ]
+        },
+        {
+          "title": "Praksa za dizajn korisničkog interfejsa",
+          "description": "Priprema skica ekrana i provjera pristupačnosti obrazaca.",
+          "requirements": "Interesovanje za dizajn i pristupačnost.",
+          "technologies": [
+            "Figma",
+            "HTML",
+            "CSS"
+          ]
+        },
+        {
+          "title": "Praksa za razvoj iOS aplikacija",
+          "description": "Razvoj ekrana i lokalnog čuvanja podataka u mobilnoj aplikaciji.",
+          "requirements": "Osnovno poznavanje programiranja.",
+          "technologies": [
+            "Swift",
+            "iOS"
+          ]
+        },
+        {
+          "title": "Praksa za ručno testiranje aplikacija",
+          "description": "Pisanje testnih slučajeva, prijavljivanje grešaka i provjera ispravki.",
+          "requirements": "Pažljiv rad i jasno pisano izražavanje.",
+          "technologies": [
+            "Testiranje",
+            "Git"
+          ]
+        },
+        {
+          "title": "Praksa za razvoj veb-prodavnica",
+          "description": "Izrada jednostavnih stranica kataloga i korpe.",
+          "requirements": "Poznavanje HTML-a, CSS-a i JavaScripta.",
+          "technologies": [
+            "HTML",
+            "CSS",
+            "JavaScript"
+          ]
+        }
+      ]
+    },
+    {
+      "username": "company.atlas",
+      "name": "Atlas Systems",
+      "description": "Razvoj poslovnih informacionih sistema i analiza podataka.",
+      "email": "atlas@example.test",
+      "address": "Banja Luka",
+      "internships": [
+        {
+          "title": "Praksa za C# programera",
+          "description": "Razvoj poslovnih servisa i jednostavnih izvještaja.",
+          "requirements": "Poznavanje objektno orijentisanog programiranja.",
+          "technologies": [
+            "C#",
+            ".NET",
+            "SQL"
+          ]
+        },
+        {
+          "title": "Praksa za Python programera",
+          "description": "Priprema skripti za obradu i provjeru podataka.",
+          "requirements": "Osnovno poznavanje Pythona.",
+          "technologies": [
+            "Python",
+            "SQL"
+          ]
+        },
+        {
+          "title": "Praksa iz analize podataka",
+          "description": "Čišćenje skupova podataka i priprema preglednih izvještaja.",
+          "requirements": "Interesovanje za statistiku i baze podataka.",
+          "technologies": [
+            "Python",
+            "PostgreSQL",
+            "Pandas"
+          ]
+        },
+        {
+          "title": "Praksa za razvoj izvještaja",
+          "description": "Izrada SQL upita i preglednih prikaza poslovnih pokazatelja.",
+          "requirements": "Osnovno poznavanje SQL-a.",
+          "technologies": [
+            "SQL",
+            "PostgreSQL"
+          ]
+        },
+        {
+          "title": "Praksa za integraciju sistema",
+          "description": "Povezivanje poslovnih aplikacija kroz REST servise i poruke.",
+          "requirements": "Poznavanje HTTP-a i strukture JSON podataka.",
+          "technologies": [
+            "Java",
+            "REST",
+            "JSON"
+          ]
+        },
+        {
+          "title": "Praksa za automatizovano testiranje",
+          "description": "Razvoj provjera korisničkog interfejsa i analiza pronađenih grešaka.",
+          "requirements": "Osnovno poznavanje JavaScripta ili Jave.",
+          "technologies": [
+            "Playwright",
+            "JavaScript",
+            "Testiranje"
+          ]
+        }
+      ]
+    },
+    {
+      "username": "company.orion",
+      "name": "Orion Digital",
+      "description": "Razvoj digitalnih proizvoda i održavanje razvojne infrastrukture.",
+      "email": "orion@example.test",
+      "address": "Banja Luka",
+      "internships": [
+        {
+          "title": "Praksa iz administracije Linux sistema",
+          "description": "Podešavanje razvojnih okruženja i praćenje rada servisa.",
+          "requirements": "Osnovno poznavanje komandne linije.",
+          "technologies": [
+            "Linux",
+            "Bash",
+            "Git"
+          ]
+        },
+        {
+          "title": "Praksa za DevOps saradnika",
+          "description": "Priprema kontejnera i postupaka automatske izgradnje aplikacija.",
+          "requirements": "Interesovanje za infrastrukturu i automatizaciju.",
+          "technologies": [
+            "Docker",
+            "Linux",
+            "Git"
+          ]
+        },
+        {
+          "title": "Praksa iz bezbjednosti aplikacija",
+          "description": "Provjera obrazaca, prava pristupa i bezbjednosnih zaglavlja.",
+          "requirements": "Osnovno poznavanje veb-aplikacija i HTTP-a.",
+          "technologies": [
+            "HTTP",
+            "Linux",
+            "Testiranje"
+          ]
+        },
+        {
+          "title": "Praksa za razvoj igara",
+          "description": "Razvoj jednostavnih scena i programiranje ponašanja objekata.",
+          "requirements": "Poznavanje C# jezika i interesovanje za igre.",
+          "technologies": [
+            "C#",
+            "Unity"
+          ]
+        },
+        {
+          "title": "Praksa za razvoj Node.js servisa",
+          "description": "Razvoj servisa i povezivanje s bazom podataka.",
+          "requirements": "Osnovno poznavanje JavaScripta i SQL-a.",
+          "technologies": [
+            "Node.js",
+            "JavaScript",
+            "PostgreSQL"
+          ]
+        },
+        {
+          "title": "Praksa za tehničko pisanje",
+          "description": "Priprema korisničkih uputstava i dokumentovanje REST servisa.",
+          "requirements": "Jasno izražavanje i interesovanje za tehničku dokumentaciju.",
+          "technologies": [
+            "Markdown",
+            "REST",
+            "Git"
+          ]
+        }
+      ]
+    }
+  ],
+  "students": [
+    {
+      "username": "student.demo",
+      "indexNumber": "2025/001",
+      "firstName": "Ana",
+      "lastName": "Markovic",
+      "email": "ana@example.test",
+      "photo": "female",
+      "skills": [
+        "Java",
+        "SQL",
+        "TypeScript"
+      ],
+      "interests": [
+        "Razvoj veb-aplikacija"
+      ],
+      "qualification": "Softversko inženjerstvo",
+      "experience": "Razvoj studentskog informacionog sistema",
+      "summary": "Studentkinja elektrotehnike. Interesovanja: razvoj veb-aplikacija."
+    },
+    {
+      "username": "student.milica",
+      "indexNumber": "2025/002",
+      "firstName": "Milica",
+      "lastName": "Petrović",
+      "email": "milica.petrovic@example.test",
+      "photo": "female",
+      "skills": [
+        "Angular",
+        "TypeScript",
+        "CSS"
+      ],
+      "interests": [
+        "Pristupačni korisnički interfejsi"
+      ],
+      "qualification": "Računarstvo i informatika",
+      "experience": "Izrada veb-obrazaca",
+      "summary": "Studentkinja elektrotehnike. Interesovanja: pristupačni korisnički interfejsi."
+    },
+    {
+      "username": "student.jelena",
+      "indexNumber": "2025/003",
+      "firstName": "Jelena",
+      "lastName": "Jović",
+      "email": "jelena.jovic@example.test",
+      "photo": "female",
+      "skills": [
+        "Python",
+        "SQL",
+        "Pandas"
+      ],
+      "interests": [
+        "Analiza podataka",
+        "Statistika"
+      ],
+      "qualification": "Računarstvo i informatika",
+      "experience": "Obrada podataka sa senzora",
+      "summary": "Studentkinja elektrotehnike. Interesovanja: analiza podataka, statistika."
+    },
+    {
+      "username": "student.sara",
+      "indexNumber": "2025/004",
+      "firstName": "Sara",
+      "lastName": "Nikolić",
+      "email": "sara.nikolic@example.test",
+      "photo": "female",
+      "skills": [
+        "Figma",
+        "HTML",
+        "CSS"
+      ],
+      "interests": [
+        "Dizajn interfejsa",
+        "Pristupačnost"
+      ],
+      "qualification": "Softversko inženjerstvo",
+      "experience": "Priprema skica studentske aplikacije",
+      "summary": "Studentkinja elektrotehnike. Interesovanja: dizajn interfejsa, pristupačnost."
+    },
+    {
+      "username": "student.ivana",
+      "indexNumber": "2025/005",
+      "firstName": "Ivana",
+      "lastName": "Kovačević",
+      "email": "ivana.kovacevic@example.test",
+      "photo": "female",
+      "skills": [
+        "Java",
+        "JUnit",
+        "Git"
+      ],
+      "interests": [
+        "Testiranje softvera"
+      ],
+      "qualification": "Softversko inženjerstvo",
+      "experience": "Provjera REST servisa",
+      "summary": "Studentkinja elektrotehnike. Interesovanja: testiranje softvera."
+    },
+    {
+      "username": "student.marija",
+      "indexNumber": "2025/006",
+      "firstName": "Marija",
+      "lastName": "Savić",
+      "email": "marija.savic@example.test",
+      "photo": "female",
+      "skills": [
+        "JavaScript",
+        "React",
+        "REST"
+      ],
+      "interests": [
+        "Razvoj veb-aplikacija"
+      ],
+      "qualification": "Računarstvo i informatika",
+      "experience": "Razvoj kataloga proizvoda",
+      "summary": "Studentkinja elektrotehnike. Interesovanja: razvoj veb-aplikacija."
+    },
+    {
+      "username": "student.nikola",
+      "indexNumber": "2025/007",
+      "firstName": "Nikola",
+      "lastName": "Petrović",
+      "email": "nikola.petrovic@example.test",
+      "photo": "male",
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "PostgreSQL"
+      ],
+      "interests": [
+        "Razvoj serverskih aplikacija"
+      ],
+      "qualification": "Softversko inženjerstvo",
+      "experience": "Razvoj servisa za evidenciju opreme",
+      "summary": "Student elektrotehnike. Interesovanja: razvoj serverskih aplikacija."
+    },
+    {
+      "username": "student.marko",
+      "indexNumber": "2025/008",
+      "firstName": "Marko",
+      "lastName": "Jovanović",
+      "email": "marko.jovanovic@example.test",
+      "photo": "male",
+      "skills": [
+        "C#",
+        ".NET",
+        "SQL"
+      ],
+      "interests": [
+        "Poslovni informacioni sistemi"
+      ],
+      "qualification": "Računarstvo i informatika",
+      "experience": "Izrada poslovnih izvještaja",
+      "summary": "Student elektrotehnike. Interesovanja: poslovni informacioni sistemi."
+    },
+    {
+      "username": "student.luka",
+      "indexNumber": "2025/009",
+      "firstName": "Luka",
+      "lastName": "Đurić",
+      "email": "luka.djuric@example.test",
+      "photo": "male",
+      "skills": [
+        "Kotlin",
+        "Android",
+        "REST"
+      ],
+      "interests": [
+        "Mobilne aplikacije"
+      ],
+      "qualification": "Računarstvo i informatika",
+      "experience": "Izrada mobilnog planera",
+      "summary": "Student elektrotehnike. Interesovanja: mobilne aplikacije."
+    },
+    {
+      "username": "student.stefan",
+      "indexNumber": "2025/010",
+      "firstName": "Stefan",
+      "lastName": "Ilić",
+      "email": "stefan.ilic@example.test",
+      "photo": "male",
+      "skills": [
+        "Linux",
+        "Docker",
+        "Bash"
+      ],
+      "interests": [
+        "Automatizacija",
+        "Razvojna infrastruktura"
+      ],
+      "qualification": "Računarstvo i informatika",
+      "experience": "Podešavanje razvojnih kontejnera",
+      "summary": "Student elektrotehnike. Interesovanja: automatizacija, razvojna infrastruktura."
+    },
+    {
+      "username": "student.aleksa",
+      "indexNumber": "2025/011",
+      "firstName": "Aleksa",
+      "lastName": "Vuković",
+      "email": "aleksa.vukovic@example.test",
+      "photo": "male",
+      "skills": [
+        "C#",
+        "Unity",
+        "Git"
+      ],
+      "interests": [
+        "Razvoj igara"
+      ],
+      "qualification": "Softversko inženjerstvo",
+      "experience": "Razvoj jednostavne obrazovne igre",
+      "summary": "Student elektrotehnike. Interesovanja: razvoj igara."
+    },
+    {
+      "username": "student.nemanja",
+      "indexNumber": "2025/012",
+      "firstName": "Nemanja",
+      "lastName": "Babić",
+      "email": "nemanja.babic@example.test",
+      "photo": "male",
+      "skills": [
+        "JavaScript",
+        "Node.js",
+        "SQL"
+      ],
+      "interests": [
+        "REST servisi",
+        "Tehnička dokumentacija"
+      ],
+      "qualification": "Softversko inženjerstvo",
+      "experience": "Izrada servisa za raspored obaveza",
+      "summary": "Student elektrotehnike. Interesovanja: rest servisi, tehnička dokumentacija."
+    }
+  ]
+}

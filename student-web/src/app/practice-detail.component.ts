@@ -55,7 +55,7 @@ export class PracticeDetailComponent {
         this.detail.set(null);
         if (!id) {
           this.detailLoading.set(false);
-          this.detailError.set('Practice not found.');
+          this.detailError.set('Praksa nije pronađena.');
           return of(null);
         }
         if (id !== this.loadedPracticeId) { this.loadedPracticeId = id; this.resetEditor(); }
@@ -63,8 +63,8 @@ export class PracticeDetailComponent {
         return this.http.get<PracticeDetail>('/api/student/practices/' + id).pipe(
           catchError((error: HttpErrorResponse) => {
             if (!this.expired(error)) this.detailError.set(error.status === 404
-              ? 'Practice not found. Diaries are available only for your accepted applications.'
-              : 'Practice details are temporarily unavailable. Please try again.');
+              ? 'Praksa nije pronađena. Dnevnik je dostupan samo za prihvaćene prijave.'
+              : 'Detalji prakse trenutno nisu dostupni. Pokušajte ponovo.');
             return of(null);
           }),
           finalize(() => this.detailLoading.set(false))
@@ -88,7 +88,7 @@ export class PracticeDetailComponent {
           ...(query.get('practicePage') ? { practicePage: query.get('practicePage') } : {}) };
         if (!id || q.length > 100 || !/^\d+$/.test(page) || !Number.isSafeInteger(Number(page)) || Number(page) > 2147483647) {
           this.entriesLoading.set(false);
-          this.entriesError.set('The diary search address is invalid. Reset the search to continue.');
+          this.entriesError.set('Adresa pretrage dnevnika nije ispravna. Poništite pretragu.');
           return of(null);
         }
         this.entriesLoading.set(true);
@@ -96,7 +96,7 @@ export class PracticeDetailComponent {
         return this.http.get<ResultPage<DiaryEntry>>('/api/student/practices/' + id + '/entries', { params: options }).pipe(
           catchError((error: HttpErrorResponse) => {
             if (!this.expired(error)) this.entriesError.set(error.status === 404
-              ? 'The diary is not available for this application.' : 'Diary entries are temporarily unavailable. Please try again.');
+              ? 'Dnevnik nije dostupan za ovu prijavu.' : 'Unosi dnevnika trenutno nisu dostupni. Pokušajte ponovo.');
             return of(null);
           }),
           finalize(() => this.entriesLoading.set(false))
@@ -164,7 +164,7 @@ export class PracticeDetailComponent {
       takeUntil(this.route.paramMap.pipe(filter(params => Number(params.get('id')) !== id))),
       takeUntilDestroyed(this.destroyRef), finalize(() => this.endWrite())
     ).subscribe({ next: entry => {
-      this.applyEntry(entry); this.success.set('Diary entry saved.'); this.refreshEntries();
+      this.applyEntry(entry); this.success.set('Unos je sačuvan.'); this.refreshEntries();
     }, error: (error: HttpErrorResponse) => this.writeFailure(error) });
   }
 
@@ -180,7 +180,7 @@ export class PracticeDetailComponent {
     ).subscribe({ next: () => {
       this.form.reset({ weekStart: '', activities: '', confirmDelete: false });
       this.editing.set(false); this.revision.set(0);
-      this.success.set('Diary entry deleted.'); this.refreshEntries();
+      this.success.set('Unos je obrisan.'); this.refreshEntries();
     }, error: (error: HttpErrorResponse) => this.writeFailure(error) });
   }
 
@@ -194,11 +194,11 @@ export class PracticeDetailComponent {
       takeUntil(this.route.paramMap.pipe(filter(params => Number(params.get('id')) !== id))),
       takeUntilDestroyed(this.destroyRef), finalize(() => this.endWrite())
     ).subscribe({ next: entry => {
-      this.applyEntry(entry); this.success.set('The latest saved entry is loaded.'); this.refreshEntries();
+      this.applyEntry(entry); this.success.set('Učitan je posljednji sačuvani unos.'); this.refreshEntries();
     }, error: (error: HttpErrorResponse) => {
       if (error.status === 404) {
         this.revision.set(0); this.editing.set(false); this.conflict.set(false);
-        this.success.set('The saved entry was removed. Your draft is preserved and can be saved as a new entry.');
+        this.success.set('Sačuvani unos je obrisan. Nacrt je zadržan i možete ga sačuvati kao novi unos.');
         this.refreshEntries();
       } else this.writeFailure(error);
     } });
@@ -216,10 +216,10 @@ export class PracticeDetailComponent {
     if (this.expired(error)) return;
     if (error.status === 409) {
       this.conflict.set(true);
-      this.editorError.set('This entry changed in another tab. Your draft is preserved. Reload the current entry when ready.');
-    } else if (error.status === 400) this.editorError.set('Check the Monday date, practice period and activities, then try again.');
-    else if (error.status === 404) this.editorError.set('The practice or entry is no longer available. Your draft is preserved.');
-    else this.editorError.set('The entry could not be saved. Your draft is preserved; please try again.');
+      this.editorError.set('Unos je promijenjen u drugom prozoru. Nacrt je zadržan. Učitajte posljednji unos.');
+    } else if (error.status === 400) this.editorError.set('Provjerite ponedjeljak, period prakse i aktivnosti pa pokušajte ponovo.');
+    else if (error.status === 404) this.editorError.set('Praksa ili unos više nisu dostupni. Nacrt je zadržan.');
+    else this.editorError.set('Unos nije sačuvan. Nacrt je zadržan; pokušajte ponovo.');
   }
   private expired(error: HttpErrorResponse): boolean {
     if (error.status !== 401) return false;

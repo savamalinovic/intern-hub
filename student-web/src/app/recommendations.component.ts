@@ -1,3 +1,4 @@
+import { applicationStatusLabel } from './ui-labels';
 import { DatePipe, PercentPipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
@@ -15,6 +16,7 @@ import { RecommendationPage } from './recommendation.models';
   templateUrl: './recommendations.component.html'
 })
 export class RecommendationsComponent {
+  readonly statusLabel = applicationStatusLabel;
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
@@ -49,7 +51,7 @@ export class RecommendationsComponent {
         if (q.length > 100 || !/^\d+$/.test(page) || !Number.isSafeInteger(Number(page)) || Number(page) > 2147483647) {
           this.loading.set(false);
           this.refreshRequested = false;
-          this.loadError.set('The search address is invalid. Reset the search to continue.');
+          this.loadError.set('Adresa pretrage nije ispravna. Poništite pretragu.');
           return of(null);
         }
         this.loading.set(true);
@@ -73,7 +75,7 @@ export class RecommendationsComponent {
           && (!this.automaticAttempted || requested) && !this.generating() && !this.retrySeconds()) {
         this.automaticAttempted = true;
         this.generate();
-      } else if (requested && page.status === 'READY') this.notice.set('Your recommendations are up to date.');
+      } else if (requested && page.status === 'READY') this.notice.set('Preporuke su ažurne.');
     });
   }
 
@@ -134,17 +136,17 @@ export class RecommendationsComponent {
         : Number.isFinite(date) ? Math.max(0, date - Date.now()) : 30000;
       this.retryAt = Date.now() + Math.max(1000, delay);
       this.retrySeconds.set(Math.max(1, Math.ceil(delay / 1000)));
-      return 'The recommendation service has reached its request limit. Please try again later.';
+      return 'Dostignuto je ograničenje zahtjeva za preporuke. Pokušajte kasnije.';
     }
     if (error.status === 409 && error.error?.code === 'GENERATION_IN_PROGRESS')
-      return 'Your recommendations are already being prepared. Please try again shortly.';
+      return 'Preporuke se već pripremaju. Pokušajte uskoro.';
     if (error.status === 409)
-      return 'Your CV or internship information changed while recommendations were being prepared. Please try again.';
-    if (error.status === 400) return 'The search could not be used. Reset the search and try again.';
-    if (error.status === 413) return 'There is too much information to compare in this request. You can still browse internships.';
-    if (error.status === 502) return 'The recommendation service could not return a usable result. Please try again later.';
-    if (error.status === 504) return 'Preparing recommendations took too long. Please try again later.';
-    return 'Recommendations are temporarily unavailable. You can still browse internships and apply.';
+      return 'CV ili podaci o praksama su promijenjeni tokom pripreme preporuka. Pokušajte ponovo.';
+    if (error.status === 400) return 'Pretraga nije ispravna. Poništite je i pokušajte ponovo.';
+    if (error.status === 413) return 'Previše je podataka za jedan zahtjev. Pregled praksi je i dalje dostupan.';
+    if (error.status === 502) return 'Servis za preporuke nije vratio ispravan rezultat. Pokušajte kasnije.';
+    if (error.status === 504) return 'Priprema preporuka je predugo trajala. Pokušajte kasnije.';
+    return 'Preporuke trenutno nisu dostupne. Pregled praksi i prijavljivanje su i dalje dostupni.';
   }
 
   private expired(error: HttpErrorResponse): boolean {

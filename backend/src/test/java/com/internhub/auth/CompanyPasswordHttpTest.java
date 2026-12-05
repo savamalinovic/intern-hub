@@ -60,7 +60,7 @@ class CompanyPasswordHttpTest {
         login(client, OLD);
         assertThat(send(client, "POST", "/api/company/password", input(OLD, NEW), null).statusCode()).isEqualTo(403);
         assertThat(send(client, "POST", "/api/company/password", "{", csrf(client)).statusCode()).isEqualTo(400);
-        doThrow(new ChangeException(HttpStatus.BAD_REQUEST, "The current password is incorrect")).when(changes).change(any(), any());
+        doThrow(new ChangeException(HttpStatus.BAD_REQUEST, "Trenutna lozinka nije ispravna")).when(changes).change(any(), any());
         assertThat(send(client, "POST", "/api/company/password", input("incorrect", NEW), csrf(client)).statusCode()).isEqualTo(400);
         assertThat(send(client, "GET", "/api/auth/me", null, null).statusCode()).isEqualTo(200);
     }

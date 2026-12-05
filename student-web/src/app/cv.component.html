@@ -1,45 +1,45 @@
 <section class="workspace cv-workspace">
-  <p><a routerLink="/dashboard">Dashboard</a> / <a routerLink="/cv">My CV</a> / <a routerLink="/cv/preview">Preview</a></p>
-  <h1>{{ preview ? 'Your saved CV' : 'Your CV' }}</h1>
+  <p><a routerLink="/dashboard">Početna</a> / <a routerLink="/cv">Moj CV</a> / <a routerLink="/cv/preview">Pregled</a></p>
+  <h1>{{ preview ? 'Sačuvani CV' : 'Moj CV' }}</h1>
   @if(error()){<p class="alert" role="alert">{{error()}}</p>}
-  @if(stale()){<button type="button" (click)="load()">Reload latest CV and discard edits</button>}
+  @if(stale()){<button type="button" (click)="load()">Učitaj posljednji CV i odbaci izmjene</button>}
   @if(cv(); as data){
     @if(preview){
-      <label for="cv-search">Search saved CV</label><input id="cv-search" type="search" [formControl]="search" placeholder="Search all sections">
-      <div class="workspace-card cv-sheet"><p class="section-label">EUROPASS-STYLE CV</p>
-        @if(photo()){<img class="cv-photo" [src]="photo()" alt="CV portrait">}
+      <label for="cv-search">Pretraži sačuvani CV</label><input id="cv-search" type="search" [formControl]="search" placeholder="Pretraži sve odjeljke">
+      <div class="workspace-card cv-sheet"><p class="section-label">Europass CV</p>
+        @if(photo()){<img class="cv-photo" [src]="photo()" alt="Fotografija za CV">}
         @if(matches([data.firstName,data.lastName,data.email,data.phone,data.address,data.summary])){<h2>{{data.firstName}} {{data.lastName}}</h2><p>{{data.email}} · {{data.phone}}</p><p>{{data.address}}</p><p class="preserve">{{data.summary}}</p>}
-        <h3>Education and training</h3>@for(item of data.education; track $index){@if(matches(item)){<div><strong>{{item.qualification}}</strong> — {{item.institution}}<p>{{item.type}} · {{item.startDate}} – {{item.endDate || 'Present'}}</p><p class="preserve">{{item.description}}</p></div>}}
-        <h3>Experience</h3>@for(item of data.experience; track $index){@if(matches(item)){<div><strong>{{item.position}}</strong> — {{item.organization}}<p>{{item.type}} · {{item.startDate}} – {{item.endDate || 'Present'}}</p><p class="preserve">{{item.description}}</p></div>}}
-        <h3>Skills</h3>@for(item of data.skills; track $index){@if(matches(item)){<p><strong>{{item.name}}</strong> {{item.description}}</p>}}
-        <h3>Interests</h3><ul>@for(item of data.interests; track $index){@if(matches(item)){<li>{{item}}</li>}}</ul>
-      </div><p><button type="button" (click)="download()" [disabled]="pending() || !data.revision">Download PDF</button> <a routerLink="/cv">Edit CV</a></p>
-      @if(!data.revision){<p>Save your CV before downloading a PDF.</p>}
+        <h3>Obrazovanje i usavršavanje</h3>@for(item of data.education; track $index){@if(matches(item)){<div><strong>{{item.qualification}}</strong> — {{item.institution}}<p>{{typeLabel(item.type)}} · {{item.startDate | date:'d. M. y.'}} – {{item.endDate ? (item.endDate | date:'d. M. y.') : 'U toku'}}</p><p class="preserve">{{item.description}}</p></div>}}
+        <h3>Iskustvo</h3>@for(item of data.experience; track $index){@if(matches(item)){<div><strong>{{item.position}}</strong> — {{item.organization}}<p>{{typeLabel(item.type)}} · {{item.startDate | date:'d. M. y.'}} – {{item.endDate ? (item.endDate | date:'d. M. y.') : 'U toku'}}</p><p class="preserve">{{item.description}}</p></div>}}
+        <h3>Vještine</h3>@for(item of data.skills; track $index){@if(matches(item)){<p><strong>{{item.name}}</strong> {{item.description}}</p>}}
+        <h3>Interesovanja</h3><ul>@for(item of data.interests; track $index){@if(matches(item)){<li>{{item}}</li>}}</ul>
+      </div><p><button type="button" (click)="download()" [disabled]="pending() || !data.revision">Preuzmi PDF</button> <a routerLink="/cv">Uredi CV</a></p>
+      @if(!data.revision){<p>Sačuvajte CV prije preuzimanja PDF-a.</p>}
     } @else {
-      <p>CV details are separate from your faculty record. Save your changes before changing your photo.</p>
+      <p>Podaci u CV-u su odvojeni od evidencije fakulteta. Sačuvajte izmjene prije promjene fotografije.</p>
       <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <div class="workspace-card"><h2>Personal information</h2><p>Index number: {{data.indexNumber}}</p>
+        <div class="workspace-card"><h2>Lični podaci</h2><p>Broj indeksa: {{data.indexNumber}}</p>
           @for(field of ['firstName','lastName','email','phone','address','summary']; track field){<label [for]="field">{{label(field)}}</label>
             @if(field==='summary'||field==='address'){<textarea [id]="field" [formControlName]="field" rows="3"></textarea>}@else{<input [id]="field" [formControlName]="field" [type]="field==='email'?'email':'text'">}
-            @if(form.get(field)?.invalid && form.get(field)?.touched){<p class="field-error">Enter a valid {{label(field).toLowerCase()}} within the allowed length.</p>}
+            @if(form.get(field)?.invalid && form.get(field)?.touched){<p class="field-error">Provjerite polje: {{label(field)}}.</p>}
           }
         </div>
-        @for(section of groups; track section){<div class="workspace-card"><h2>{{section==='education'?'Education and training':label(section)}}</h2>
+        @for(section of groups; track section){<div class="workspace-card"><h2>{{section==='education'?'Obrazovanje i usavršavanje':label(section)}}</h2>
           <div [formArrayName]="section">@for(group of array(section).controls; track group; let i=$index){<fieldset [formGroupName]="i"><legend>{{label(section)}} {{i+1}}</legend>
             @for(field of fields(section); track field){<label [for]="section+i+field">{{label(field)}}</label>
-              @if(field==='type'){<select [id]="section+i+field" formControlName="type">@if(section==='education'){<option value="EDUCATION">Education</option><option value="TRAINING">Training</option>}@else{<option value="WORK">Work</option><option value="INTERNSHIP">Internship</option>}</select>}
+              @if(field==='type'){<select [id]="section+i+field" formControlName="type">@if(section==='education'){<option value="EDUCATION">Obrazovanje</option><option value="TRAINING">Usavršavanje</option>}@else{<option value="WORK">Rad</option><option value="INTERNSHIP">Praksa</option>}</select>}
               @else if(field==='description'){<textarea [id]="section+i+field" [formControlName]="field" rows="3"></textarea>}
               @else{<input [id]="section+i+field" [formControlName]="field" [type]="field==='startDate'||field==='endDate'?'date':'text'">}
-              @if(group.get(field)?.invalid && group.get(field)?.touched){<p class="field-error">Enter a valid value within the allowed length.</p>}
+              @if(group.get(field)?.invalid && group.get(field)?.touched){<p class="field-error">Unesite ispravnu vrijednost u dozvoljenoj dužini.</p>}
             }
-            @if(group.hasError('dates')){<p class="field-error">End date must be on or after the start date.</p>}
-            <button class="secondary" type="button" (click)="remove(section,i)" [disabled]="pending()">Remove</button></fieldset>}
-          </div><button class="secondary" type="button" (click)="add(section); form.markAsDirty()" [disabled]="pending() || array(section).length >= (section==='skills'?50:20)">Add {{label(section)}}</button>
+            @if(group.hasError('dates')){<p class="field-error">Datum završetka ne smije biti prije datuma početka.</p>}
+            <button class="secondary" type="button" (click)="remove(section,i)" [disabled]="pending()">Ukloni</button></fieldset>}
+          </div><button class="secondary" type="button" (click)="add(section); form.markAsDirty()" [disabled]="pending() || array(section).length >= (section==='skills'?50:20)">{{addLabel(section)}}</button>
         </div>}
-        <p><button type="submit" [disabled]="pending() || stale()">{{pending()?'Saving…':'Save CV'}}</button></p>
+        <p><button type="submit" [disabled]="pending() || stale()">{{pending()?'Čuvanje…':'Sačuvaj CV'}}</button></p>
       </form>
-      <div class="workspace-card"><h2>Photo</h2>@if(photo()){<img class="cv-photo" [src]="photo()" alt="CV portrait"><button class="secondary" type="button" (click)="deletePhoto()" [disabled]="pending() || form.dirty || stale()">Remove photo</button>}
-        <label for="photo">PNG or JPEG, up to 2 MiB</label><input id="photo" type="file" accept="image/png,image/jpeg" (change)="photoChange($event)" [disabled]="pending() || !data.revision || form.dirty || stale()">@if(!data.revision){<p>Save your CV before adding a photo.</p>}@if(form.dirty){<p>Save changes before updating the photo.</p>}</div>
+      <div class="workspace-card"><h2>Fotografija</h2>@if(photo()){<img class="cv-photo" [src]="photo()" alt="Fotografija za CV"><button class="secondary" type="button" (click)="deletePhoto()" [disabled]="pending() || form.dirty || stale()">Ukloni fotografiju</button>}
+        <label for="photo">PNG ili JPEG, do 2 MiB</label><input #photoInput class="visually-hidden" id="photo" type="file" accept="image/png,image/jpeg" (change)="photoChange($event)" [disabled]="pending() || !data.revision || form.dirty || stale()"><button class="secondary" type="button" (click)="photoInput.click()" [disabled]="pending() || !data.revision || form.dirty || stale()">Izaberi fotografiju</button>@if(!data.revision){<p>Sačuvajte CV prije dodavanja fotografije.</p>}@if(form.dirty){<p>Sačuvajte izmjene prije promjene fotografije.</p>}</div>
     }
   }
 </section>

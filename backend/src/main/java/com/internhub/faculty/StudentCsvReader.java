@@ -28,21 +28,21 @@ public class StudentCsvReader {
     }
 
     public Parsed read(MultipartFile file) {
-        if (file == null || file.isEmpty()) return error(1, "A nonempty CSV file is required");
-        if (file.getSize() > maxBytes) return error(1, "CSV file exceeds the size limit");
+        if (file == null || file.isEmpty()) return error(1, "Izaberite CSV datoteku koja nije prazna");
+        if (file.getSize() > maxBytes) return error(1, "CSV datoteka je veća od dozvoljene veličine");
         byte[] bytes;
         try (var stream = file.getInputStream()) {
             bytes = stream.readNBytes(maxBytes + 1);
         } catch (IOException exception) {
-            return error(1, "CSV file could not be read");
+            return error(1, "CSV datoteka nije mogla biti pročitana");
         }
-        if (bytes.length > maxBytes) return error(1, "CSV file exceeds the size limit");
+        if (bytes.length > maxBytes) return error(1, "CSV datoteka je veća od dozvoljene veličine");
         String contents;
         try {
             contents = StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
                     .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString();
         } catch (CharacterCodingException exception) {
-            return error(1, "CSV file must use UTF-8 encoding");
+            return error(1, "CSV datoteka mora koristiti UTF-8 kodiranje");
         }
         if (contents.startsWith("\uFEFF")) contents = contents.substring(1);
         List<Row> rows = new ArrayList<>();
@@ -52,14 +52,14 @@ public class StudentCsvReader {
         try (var parser = format.parse(new StringReader(contents))) {
             var iterator = parser.iterator();
             if (!iterator.hasNext() || !iterator.next().toList().equals(HEADERS))
-                return error(1, "CSV headers must be exactly username,password,indexNumber,firstName,lastName,email");
+                return error(1, "Zaglavlje CSV datoteke mora biti: username,password,indexNumber,firstName,lastName,email");
             while (true) {
                 rowNumber++;
                 if (!iterator.hasNext()) break;
                 var record = iterator.next();
-                if (rowNumber - 1 > maxRows) return error(rowNumber, "CSV file exceeds the row limit");
+                if (rowNumber - 1 > maxRows) return error(rowNumber, "CSV datoteka ima više redova od dozvoljenog broja");
                 if (record.size() != HEADERS.size()) {
-                    errors.add(new ImportError(rowNumber, "Each row must contain exactly six fields"));
+                    errors.add(new ImportError(rowNumber, "Svaki red mora sadržati tačno šest polja"));
                     continue;
                 }
                 var student = new CreateStudent(record.get(0), record.get(1), record.get(2), record.get(3), record.get(4), record.get(5));
@@ -72,9 +72,9 @@ public class StudentCsvReader {
             }
         } catch (IOException | RuntimeException exception) {
             // Parser exceptions may embed source fields, including passwords. Never expose their text.
-            return error(rowNumber, "CSV contains malformed data");
+            return error(rowNumber, "CSV datoteka sadrži neispravno oblikovane podatke");
         }
-        if (rows.isEmpty() && errors.isEmpty()) errors.add(new ImportError(2, "CSV must contain at least one student row"));
+        if (rows.isEmpty() && errors.isEmpty()) errors.add(new ImportError(2, "CSV datoteka mora sadržati najmanje jedan red sa podacima o studentu"));
         return new Parsed(List.copyOf(rows), List.copyOf(errors));
     }
 

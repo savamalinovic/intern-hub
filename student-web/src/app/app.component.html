@@ -1,8 +1,7 @@
 <header class="header">
   <div class="header-inner">
-    <a class="brand" routerLink="/" aria-label="InternHub home"><span class="brand-mark">i<span>.</span></span> InternHub</a>
-    <nav aria-label="Student navigation"><a routerLink="/dashboard">Dashboard</a> · <a routerLink="/internships">Internships</a> · <a routerLink="/recommendations">Recommendations</a> · <a routerLink="/applications">My applications</a> · <a routerLink="/practices">My practices</a> · <a routerLink="/cv">My CV</a> · <a routerLink="/cv/preview">Preview</a></nav><span class="portal-label">STUDENT PORTAL</span>
+    <span class="portal-label">Studentski portal</span>
+    <nav aria-label="Studentski meni"><a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Početna</a><a routerLink="/internships" routerLinkActive="active" ariaCurrentWhenActive="page">Prakse</a><a routerLink="/recommendations" routerLinkActive="active" ariaCurrentWhenActive="page">Preporuke</a><a routerLink="/applications" routerLinkActive="active" ariaCurrentWhenActive="page">Moje prijave</a><a routerLink="/practices" routerLinkActive="active" ariaCurrentWhenActive="page">Moje prakse</a><a routerLink="/cv" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact:true}">Moj CV</a><a routerLink="/cv/preview" routerLinkActive="active" ariaCurrentWhenActive="page">Pregled</a></nav>
   </div>
 </header>
 <main><router-outlet /></main>
-<footer><div class="footer-inner">© InternHub <span class="footer-divider">/</span> Student portal</div></footer>

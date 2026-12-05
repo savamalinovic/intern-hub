@@ -1,1 +1,5 @@
-<header class="site-header"><div class="header-inner"><a class="brand" href="<c:url value='/home'/>"><span class="brand-mark">I</span> InternHub</a><span class="portal-label">Company portal</span><nav aria-label="Main navigation"><a href="<c:url value='/home'/>">Home</a> <a href="<c:url value='/internships'/>">Internships</a> <a href="<c:url value='/practices'/>">Practices</a> <a href="<c:url value='/password'/>">Change password</a></nav></div></header>
+<%@ page pageEncoding="UTF-8" %>
+<c:set var="labels" value="${{'DRAFT':'Nacrt','PUBLISHED':'Objavljeno','CLOSED':'Zatvoreno','ARCHIVED':'Arhivirano','PENDING':'Na čekanju','ACCEPTED':'Prihvaćena','REJECTED':'Odbijena','EDUCATION':'Obrazovanje','TRAINING':'Usavršavanje','WORK':'Radno iskustvo','INTERNSHIP':'Praksa','FACULTY':'Fakultet','COMPANY':'Kompanija','STUDENT':'Student'}}"/>
+<header class="site-header"><div class="header-inner"><span class="portal-label">Portal kompanije</span><nav aria-label="Glavna navigacija"><a href="<c:url value='/home'/>">Početna</a> <a href="<c:url value='/internships'/>">Oglasi za praksu</a> <a href="<c:url value='/practices'/>">Prakse</a> <a href="<c:url value='/password'/>">Promjena lozinke</a></nav></div></header>
+
+<script defer src="<c:url value='/assets/validation.js'/>"></script>

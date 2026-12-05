@@ -13,8 +13,18 @@ async function fill(page, fields) {
 async function login(page, origin, username) {
   await page.goto(origin + '/login');
   await fill(page, {username, password: username === 'faculty.demo' ? 'InternHub123!' : password});
-  await page.getByRole('button', {name: 'Sign in'}).click();
+  await page.getByRole('button', {name: 'Prijava'}).click();
   await page.waitForURL(url => url.pathname.endsWith('/home'));
+}
+async function rowByUsername(page, username) {
+  for (let count = 0; count < 100; count++) {
+    const row = page.locator('tbody tr').filter({hasText: username});
+    if (await row.count()) return row;
+    const next = page.getByRole('link', {name: 'Sljedeća', exact: true});
+    assert(await next.count(), 'Account not found across list pages: ' + username);
+    await next.click();
+  }
+  throw new Error('Account pagination did not finish');
 }
 function cleanup() {
   const condition = `LEFT(username,${prefix.length})='${prefix}'`;
@@ -28,49 +38,53 @@ try {
   await login(page, base, 'faculty.demo');
   await page.goto(base+'/companies/new');
   await fill(page,{username:prefix+'_company', password, name:'UI Test Company', email:prefix+'@example.test'});
-  await page.getByRole('button',{name:'Save',exact:true}).click();
+  await page.getByRole('button',{name:'Sačuvaj',exact:true}).click();
   await page.waitForURL(url=>url.pathname.endsWith('/companies'));
   let company=page.locator('tr').filter({hasText:prefix+'_company'});
   await company.waitFor();
   const companyContext=await browser.newContext();
   const companyPage=await companyContext.newPage();
   await login(companyPage,'http://localhost:8081/company',prefix+'_company');
-  await company.getByRole('button',{name:'Deactivate',exact:true}).click();
+  await company.getByRole('button',{name:'Deaktiviraj',exact:true}).click();
   await page.getByRole('status').waitFor();
   await companyPage.reload(); await companyPage.waitForURL(/\/login/);
-  await page.locator('tr').filter({hasText:prefix+'_company'}).getByRole('button',{name:'Activate',exact:true}).click();
+  await page.locator('tr').filter({hasText:prefix+'_company'}).getByRole('button',{name:'Aktiviraj',exact:true}).click();
   await page.getByRole('status').waitFor();
   await companyContext.close();
   await page.goto(base+'/students/new');
   await fill(page,{username:prefix+'_student',password,indexNumber:prefix+'_index',firstName:'Browser',lastName:'Student',email:prefix+'_student@example.test'});
-  await page.getByRole('button',{name:'Save',exact:true}).click();
+  await page.getByRole('button',{name:'Sačuvaj',exact:true}).click();
   await page.waitForURL(url=>url.pathname.endsWith('/students'));
-  let student=page.locator('tr').filter({hasText:prefix+'_student'});
-  await student.getByRole('link',{name:'Edit',exact:true}).click();
+  let student=await rowByUsername(page,prefix+'_student');
+  await student.getByRole('link',{name:'Izmijeni',exact:true}).click();
   await page.locator('[name="firstName"]').fill('Updated');
-  await page.getByRole('button',{name:'Save',exact:true}).click();
-  student=page.locator('tr').filter({hasText:prefix+'_student'});
+  await page.getByRole('button',{name:'Sačuvaj',exact:true}).click();
+  student=await rowByUsername(page,prefix+'_student');
   await student.getByText('Updated Student',{exact:true}).waitFor();
   await student.locator('[name="confirm"]').check();
-  await student.getByRole('button',{name:'Delete',exact:true}).click();
+  await student.getByRole('button',{name:'Obriši',exact:true}).click();
   await student.waitFor({state:'detached'});
-  const seed=page.locator('tr').filter({hasText:'student.demo'});
+  const seed=await rowByUsername(page,'student.demo');
   await seed.locator('[name="confirm"]').check();
-  await seed.getByRole('button',{name:'Delete',exact:true}).click();
+  await seed.getByRole('button',{name:'Obriši',exact:true}).click();
   await page.getByRole('alert').first().waitFor();
-  assert((await page.locator('body').innerText()).includes('history'));
+  assert((await page.locator('body').innerText()).includes('sačuvane prijave ili preporuke'));
   const header='username,password,indexNumber,firstName,lastName,email\n';
   await page.goto(base+'/students/import');
+  await page.getByRole('button',{name:'Uvoz studenata',exact:true}).click();
+  await page.getByRole('alert').filter({hasText:'Izaberite CSV datoteku.'}).waitFor();
+  assert.equal(await page.locator('#file-button').evaluate(button => document.activeElement === button),true);
+  assert(!(await page.locator('body').innerText()).includes('Choose File'));
   await page.locator('[name="file"]').setInputFiles({name:'invalid.csv',mimeType:'text/csv',buffer:Buffer.from(header+`${prefix}_bad1,${password},${prefix}_bad1,Valid,Student,${prefix}_bad1@example.test\n${prefix}_bad2,${password},${prefix}_bad2,Invalid,Student,invalid-email\n`)});
-  await page.getByRole('button',{name:'Import students',exact:true}).click();
-  await page.getByText(/Row 3:/).waitFor();
+  await page.getByRole('button',{name:'Uvoz studenata',exact:true}).click();
+  await page.getByText(/Red 3:/).waitFor();
   const csv='\uFEFF'+header+`${prefix}_csv1,${password},${prefix}_csv1,"Anne, Marie",Student,${prefix}_csv1@example.test\n${prefix}_csv2,${password},${prefix}_csv2,Second,Student,${prefix}_csv2@example.test\n`;
   await page.locator('[name="file"]').setInputFiles({name:'valid.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
-  await page.getByRole('button',{name:'Import students',exact:true}).click();
+  await page.getByRole('button',{name:'Uvoz studenata',exact:true}).click();
   await page.waitForURL(url=>url.pathname.endsWith('/students'));
-  await page.getByRole('status').filter({hasText:'Imported 2 students.'}).waitFor();
+  await page.getByRole('status').filter({hasText:'Uvezeno studenata: 2.'}).waitFor();
   assert.equal(await page.locator('tr').filter({hasText:prefix+'_bad1'}).count(),0);
-  await page.locator('tr').filter({hasText:prefix+'_csv1'}).waitFor();
+  await (await rowByUsername(page,prefix+'_csv1')).waitFor();
   assert.equal(await page.locator('input[type="search"]').count(),0);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile viewport overflow');
   if(process.env.SCREENSHOT_DIR) await page.screenshot({path:process.env.SCREENSHOT_DIR+'/faculty-students.png',fullPage:true});

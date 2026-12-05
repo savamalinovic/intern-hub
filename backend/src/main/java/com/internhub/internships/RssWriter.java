@@ -22,8 +22,8 @@ public class RssWriter {
 
     public RssWriter(@Value("${internhub.public-base-url:http://localhost:8080}") String publicBaseUrl,
             @Value("${internhub.rss.site-url:http://localhost:4200/}") String siteUrl,
-            @Value("${internhub.rss.title:InternHub internships}") String title,
-            @Value("${internhub.rss.description:Published internships from active companies}") String description) {
+            @Value("${internhub.rss.title:InternHub prakse}") String title,
+            @Value("${internhub.rss.description:Objavljene prakse aktivnih kompanija}") String description) {
         this.publicBaseUrl = absoluteUrl(publicBaseUrl).replaceAll("/+$", "");
         this.siteUrl = absoluteUrl(siteUrl);
         this.title = title;
@@ -42,6 +42,7 @@ public class RssWriter {
                 element(xml, "title", title);
                 element(xml, "link", siteUrl);
                 element(xml, "description", description);
+                element(xml, "language", "sr-Latn");
                 for (Internship internship : internships) {
                     String link = publicBaseUrl + "/api/public/internships/" + internship.id();
                     xml.writeStartElement("item");
@@ -51,10 +52,10 @@ public class RssWriter {
                     xml.writeAttribute("isPermaLink", "true");
                     xml.writeCharacters(link);
                     xml.writeEndElement();
-                    String details = "Company: " + internship.companyName() + "\n\n" + internship.description()
-                            + "\n\nRequirements: " + internship.requirements()
-                            + "\nTechnologies: " + String.join(", ", internship.technologies())
-                            + "\nStart date: " + internship.startDate() + "\nEnd date: " + internship.endDate();
+                    String details = "Kompanija: " + internship.companyName() + "\n\n" + internship.description()
+                            + "\n\nUslovi: " + internship.requirements()
+                            + "\nTehnologije: " + String.join(", ", internship.technologies())
+                            + "\nPočetak: " + internship.startDate() + "\nZavršetak: " + internship.endDate();
                     // RSS descriptions may be rendered as HTML after XML decoding. Encode plain text
                     // for that HTML context, then let StAX escape it for the surrounding XML context.
                     element(xml, "description", htmlText(details));

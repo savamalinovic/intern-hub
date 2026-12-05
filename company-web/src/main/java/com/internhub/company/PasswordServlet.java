@@ -28,7 +28,7 @@ public class PasswordServlet extends HttpServlet {
         if (!valid(currentPassword) || !valid(newPassword) || !valid(confirmation)
                 || newPassword.isBlank() || !newPassword.equals(confirmation) || newPassword.equals(currentPassword)) {
             response.setStatus(400);
-            request.setAttribute("error", "Enter the current password and a different new password within the supported length. The new passwords must match.");
+            request.setAttribute("error", "Unesite trenutnu i različitu novu lozinku dozvoljene dužine. Nove lozinke moraju biti jednake.");
             show(request, response); return;
         }
         BackendAuthClient client = (BackendAuthClient) request.getSession(false).getAttribute(PortalSecurity.CLIENT);
@@ -46,15 +46,15 @@ public class PasswordServlet extends HttpServlet {
             if (result.status() == 403) { response.sendError(403); return; }
             if (result.status() == 400 || result.status() == 409) {
                 response.setStatus(result.status());
-                request.setAttribute("error", "The password could not be changed. Check the current password and enter a different new password.");
+                request.setAttribute("error", "Lozinka nije promijenjena. Provjerite trenutnu lozinku i unesite različitu novu lozinku.");
                 show(request, response); return;
             }
-            response.sendError(503, "The portal is temporarily unavailable. Please try again.");
+            response.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo.");
         } catch (IOException exception) {
             if (exception instanceof BackendAuthClient.BackendException backend && backend.status == 401) {
                 request.getSession().invalidate(); response.sendRedirect(request.getContextPath() + "/login"); return;
             }
-            response.sendError(503, "The portal is temporarily unavailable. Please try again.");
+            response.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo.");
         }
     }
 }

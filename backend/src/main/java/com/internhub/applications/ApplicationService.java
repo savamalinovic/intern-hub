@@ -74,7 +74,7 @@ public class ApplicationService {
     public Application decide(long accountId, long applicationId, Decision decision) {
         positive(applicationId);
         if (decision == null || decision.status() == null || decision.status() == Status.PENDING)
-            throw ApplicationException.invalid("Decision must be ACCEPTED or REJECTED");
+            throw ApplicationException.invalid("Prijavu možete prihvatiti ili odbiti");
         if (!repository.lockActiveCompanyAccount(accountId)) throw ApplicationException.missing();
         Status current = repository.lockCompanyApplication(accountId, applicationId).orElseThrow(ApplicationException::missing);
         if (current != Status.PENDING) throw ApplicationException.decided();
@@ -85,20 +85,20 @@ public class ApplicationService {
     private long student(long accountId, boolean lock) {
         return repository.studentForAccount(accountId, lock).orElseThrow(ApplicationException::missing);
     }
-    private static void positive(long id) { if (id < 1) throw ApplicationException.invalid("Identifiers must be positive"); }
+    private static void positive(long id) { if (id < 1) throw ApplicationException.invalid("Identifikatori moraju biti pozitivni"); }
     private Query query(int page, Integer requestedSize, String title, Long companyId, Long technologyId) {
         int size = requestedSize == null ? defaultPageSize : requestedSize;
         if (page < 0 || size < 1 || size > maxPageSize)
-            throw ApplicationException.invalid("Page must be nonnegative and size must be between 1 and " + maxPageSize);
+            throw ApplicationException.invalid("Broj stranice mora biti nenegativan, a broj stavki po stranici između 1 i " + maxPageSize);
         if (companyId != null) positive(companyId);
         if (technologyId != null) positive(technologyId);
         String search = title == null ? "" : title.strip();
         if (search.codePointCount(0, search.length()) > maxQueryLength)
-            throw ApplicationException.invalid("Search must be at most " + maxQueryLength + " characters");
+            throw ApplicationException.invalid("Pretraga može sadržati najviše " + maxQueryLength + " znakova");
         for (int at = 0; at < search.length();) {
             int point = search.codePointAt(at);
             if (Character.isISOControl(point) || (point >= 0xD800 && point <= 0xDFFF))
-                throw ApplicationException.invalid("Search contains unsupported characters");
+                throw ApplicationException.invalid("Pretraga sadrži nedozvoljene znakove");
             at += Character.charCount(point);
         }
         return new Query(page, size, search, companyId, technologyId);

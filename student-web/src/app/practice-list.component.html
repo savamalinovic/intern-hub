@@ -1,33 +1,33 @@
 <section class="workspace internship-workspace practice-workspace">
   <div class="workspace-heading">
-    <div><p class="eyebrow">STUDENT PORTAL</p><h1>My practices</h1><p>Record your weekly activities and follow feedback for accepted applications.</p></div>
-    <a class="text-link" routerLink="/applications">My applications</a>
+    <div><h1>Moje prakse</h1></div>
+    <a class="text-link" routerLink="/applications">Moje prijave</a>
   </div>
-  <form class="catalog-search practice-search" [formGroup]="form" (ngSubmit)="search()" aria-label="Practice search">
-    <div class="search-field"><label for="practice-query">Search by title</label><input id="practice-query" type="search" formControlName="q" maxlength="100" placeholder="Internship title" [attr.aria-invalid]="form.controls.q.invalid && form.controls.q.touched">
-      @if (form.controls.q.invalid && form.controls.q.touched) { <p class="field-error">Enter no more than 100 characters.</p> }
+  <form class="catalog-search practice-search" [formGroup]="form" (ngSubmit)="search()" aria-label="Pretraga mojih praksi">
+    <div class="search-field"><label for="practice-query">Pretraga po nazivu</label><input id="practice-query" type="search" formControlName="q" maxlength="100" placeholder="Naziv prakse" [attr.aria-invalid]="form.controls.q.invalid && form.controls.q.touched">
+      @if (form.controls.q.invalid && form.controls.q.touched) { <p class="field-error">Unesite najviše 100 znakova.</p> }
     </div>
-    <div class="search-actions"><button type="submit">Apply filters</button><button class="secondary" type="button" (click)="reset()">Reset</button></div>
+    <div class="search-actions"><button type="submit">Pretraži</button><button class="secondary" type="button" (click)="reset()">Poništi</button></div>
   </form>
-  @if (error()) { <div class="alert" role="alert"><p>{{ error() }}</p><button class="secondary" type="button" (click)="retry()">Try again</button></div> }
+  @if (error()) { <div class="alert" role="alert"><p>{{ error() }}</p><button class="secondary" type="button" (click)="retry()">Pokušaj ponovo</button></div> }
   <div [attr.aria-busy]="loading()">
-    @if (loading()) { <p role="status">Loading practices…</p> }
+    @if (loading()) { <p role="status">Učitavanje praksi…</p> }
     @if (result(); as page) {
-      <p class="result-summary" role="status">{{ page.totalElements }} practice(s) found</p>
+      <p class="result-summary" role="status">Broj praksi: {{ page.totalElements }}</p>
       @if (page.items.length) {
-        <p class="table-help">Scroll sideways to see all columns on a small screen.</p>
-        <div class="table-scroll" role="region" aria-label="Accepted practices" tabindex="0"><table class="catalog-table practice-table">
-          <caption class="visually-hidden">Your accepted practices</caption>
-          <thead><tr><th scope="col">Internship</th><th scope="col">Company</th><th scope="col">Period</th><th scope="col">Diary</th></tr></thead>
+        <p class="table-help">Za ostale kolone pomjerite tabelu vodoravno.</p>
+        <div class="table-scroll" role="region" aria-label="Prihvaćene prakse" tabindex="0"><table class="catalog-table practice-table">
+          <caption class="visually-hidden">Moje prihvaćene prakse</caption>
+          <thead><tr><th scope="col">Praksa</th><th scope="col">Kompanija</th><th scope="col">Period</th><th scope="col">Dnevnik</th></tr></thead>
           <tbody>@for (practice of page.items; track practice.applicationId) {
             <tr><td class="internship-title">{{ practice.title }}</td><td>{{ practice.companyName }}</td><td class="period-cell"><span>{{ practice.startDate | date:'d MMM y' }}</span><span>{{ practice.endDate | date:'d MMM y' }}</span></td>
-              <td><a [routerLink]="['/practices', practice.applicationId]" [queryParams]="diaryQuery()" [attr.aria-label]="'Open diary for ' + practice.title">Open diary</a></td></tr>
+              <td><a [routerLink]="['/practices', practice.applicationId]" [queryParams]="diaryQuery()" [attr.aria-label]="'Otvori dnevnik za ' + practice.title">Otvori dnevnik</a></td></tr>
           }</tbody>
         </table></div>
       } @else {
-        <div class="empty-state"><h2>{{ page.totalElements ? 'No practices on this page.' : 'No practices found.' }}</h2><p>Only accepted applications have a work diary. Try another title or check your application history.</p></div>
+        <div class="empty-state"><h2>{{ page.totalElements ? 'Nema praksi na ovoj stranici.' : 'Nema praksi.' }}</h2><p>Dnevnik je dostupan za prihvaćene prijave. Provjerite pretragu i istoriju prijava.</p></div>
       }
-      <nav class="catalog-pagination" aria-label="Practice pages"><button class="secondary" type="button" (click)="pageTo(page.page - 1)" [disabled]="page.page === 0 || loading()">Previous</button><span>Page {{ page.page + 1 }} of {{ page.totalPages || 1 }}</span><button class="secondary" type="button" (click)="pageTo(page.page + 1)" [disabled]="page.page + 1 >= page.totalPages || loading()">Next</button></nav>
+      <nav class="catalog-pagination" aria-label="Stranice mojih praksi"><button class="secondary" type="button" (click)="pageTo(page.page - 1)" [disabled]="page.page === 0 || loading()">Prethodna</button><span>Stranica {{ page.page + 1 }} od {{ page.totalPages || 1 }}</span><button class="secondary" type="button" (click)="pageTo(page.page + 1)" [disabled]="page.page + 1 >= page.totalPages || loading()">Sljedeća</button></nav>
     }
   </div>
 </section>

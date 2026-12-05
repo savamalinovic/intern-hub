@@ -1,85 +1,85 @@
 <section class="workspace internship-workspace">
   <div class="workspace-heading">
     <div>
-      <p class="eyebrow">STUDENT PORTAL</p>
-      <h1>{{ history ? 'My applications' : 'Find your practice.' }}</h1>
-      <p>{{ history ? 'All your applications, including accepted and rejected decisions.' : 'Explore available internships and find an opportunity that fits your skills.' }}</p>
+
+      <h1>{{ history ? 'Moje prijave' : 'Prakse' }}</h1>
+
     </div>
-    <a class="text-link" [routerLink]="history ? '/internships' : '/applications'">{{ history ? 'Browse internships' : 'My applications' }}</a>
+    <a class="text-link" [routerLink]="history ? '/internships' : '/applications'">{{ history ? 'Pregled praksi' : 'Moje prijave' }}</a>
   </div>
 
-  <form class="catalog-search" [formGroup]="form" (ngSubmit)="search()" aria-label="Internship search">
+  <form class="catalog-search" [formGroup]="form" (ngSubmit)="search()" aria-label="Pretraga praksi">
     <div class="search-field">
-      <label for="internship-query">Search by title</label>
-      <input id="internship-query" type="search" formControlName="q" maxlength="100" placeholder="e.g. Software development" [attr.aria-invalid]="form.controls.q.invalid && form.controls.q.touched" aria-describedby="search-help">
-      <p id="search-help" class="search-help">Up to 100 characters.</p>
-      @if (form.controls.q.invalid && form.controls.q.touched) { <p class="field-error">Enter no more than 100 characters.</p> }
+      <label for="internship-query">Pretraga po nazivu</label>
+      <input id="internship-query" type="search" formControlName="q" maxlength="100" placeholder="npr. Razvoj softvera" [attr.aria-invalid]="form.controls.q.invalid && form.controls.q.touched" aria-describedby="search-help">
+      <p id="search-help" class="search-help">Do 100 znakova.</p>
+      @if (form.controls.q.invalid && form.controls.q.touched) { <p class="field-error">Unesite najviše 100 znakova.</p> }
     </div>
     @if (!history) {
       <div class="search-field">
-        <label for="company-filter">Company</label>
+        <label for="company-filter">Kompanija</label>
         <select id="company-filter" formControlName="companyId">
-          <option value="">All companies</option>
-          @if (form.controls.companyId.value && !companyFilterPresent()) { <option [value]="form.controls.companyId.value">Selected company is unavailable</option> }
+          <option value="">Sve kompanije</option>
+          @if (form.controls.companyId.value && !companyFilterPresent()) { <option [value]="form.controls.companyId.value">Izabrana kompanija nije dostupna</option> }
           @for (company of filters().companies; track company.id) { <option [value]="company.id">{{ company.name }}</option> }
         </select>
       </div>
       <div class="search-field">
-        <label for="technology-filter">Technology</label>
+        <label for="technology-filter">Tehnologija</label>
         <select id="technology-filter" formControlName="technologyId">
-          <option value="">All technologies</option>
-          @if (form.controls.technologyId.value && !technologyFilterPresent()) { <option [value]="form.controls.technologyId.value">Selected technology is unavailable</option> }
+          <option value="">Sve tehnologije</option>
+          @if (form.controls.technologyId.value && !technologyFilterPresent()) { <option [value]="form.controls.technologyId.value">Izabrana tehnologija nije dostupna</option> }
           @for (technology of filters().technologies; track technology.id) { <option [value]="technology.id">{{ technology.name }}</option> }
         </select>
       </div>
     }
     <div class="search-actions">
-      <button type="submit">Apply filters</button>
-      <button type="button" class="secondary" (click)="reset()">Reset</button>
+      <button type="submit">Pretraži</button>
+      <button type="button" class="secondary" (click)="reset()">Poništi</button>
     </div>
   </form>
 
-  @if (filterError()) { <div class="notice" role="status"><p>{{ filterError() }}</p><button type="button" class="secondary" (click)="retry()">Retry filters</button></div> }
+  @if (filterError()) { <div class="notice" role="status"><p>{{ filterError() }}</p><button type="button" class="secondary" (click)="retry()">Učitaj filtere ponovo</button></div> }
   @if (error()) {
-    <div class="alert" role="alert"><p>{{ error() }}</p><button class="secondary" type="button" (click)="retry()">Try again</button></div>
+    <div class="alert" role="alert"><p>{{ error() }}</p><button class="secondary" type="button" (click)="retry()">Pokušaj ponovo</button></div>
   }
   <div [attr.aria-busy]="loading()">
-    @if (loading()) { <p role="status" class="loading-copy">Loading {{ history ? 'applications' : 'internships' }}…</p> }
+    @if (loading()) { <p role="status" class="loading-copy">{{ history ? 'Učitavanje prijava…' : 'Učitavanje praksi…' }}</p> }
     @if (result(); as page) {
-      <p class="result-summary" role="status">{{ page.totalElements }} {{ history ? 'application(s)' : 'internship(s)' }} found</p>
+      <p class="result-summary" role="status">{{ history ? 'Broj prijava:' : 'Broj praksi:' }} {{ page.totalElements }}</p>
       @if (page.items.length) {
-        <div class="table-scroll" role="region" [attr.aria-label]="history ? 'Application history' : 'Available internships'" tabindex="0">
+        <div class="table-scroll" role="region" [attr.aria-label]="history ? 'Istorija prijava' : 'Dostupne prakse'" tabindex="0">
           <table class="catalog-table">
-            <caption class="visually-hidden">{{ history ? 'Your application history' : 'Available internships' }}</caption>
-            <thead><tr><th scope="col">Internship</th><th scope="col">Company</th><th scope="col">Technologies</th><th scope="col">Period</th><th scope="col">{{ history ? 'Status' : 'Application' }}</th><th scope="col">Details</th></tr></thead>
+            <caption class="visually-hidden">{{ history ? 'Istorija mojih prijava' : 'Dostupne prakse' }}</caption>
+            <thead><tr><th scope="col">Praksa</th><th scope="col">Kompanija</th><th scope="col">Tehnologije</th><th scope="col">Period</th><th scope="col">{{ history ? 'Status' : 'Prijava' }}</th><th scope="col">Detalji</th></tr></thead>
             <tbody>
               @for (row of page.items; track row.application?.id || row.internship.id) {
                 <tr>
                   <td class="internship-title">{{ row.internship.title }}
-                    @if (history && !row.internship.available) { <span class="availability-note">No longer available</span> }
+                    @if (history && !row.internship.available) { <span class="availability-note">Više nije dostupna</span> }
                   </td>
                   <td>{{ row.internship.companyName }}</td>
-                  <td><div class="technology-list">@for (technology of row.internship.technologies; track technology) { <span class="technology">{{ technology }}</span> } @empty { <span>Not specified</span> }</div></td>
+                  <td><div class="technology-list">@for (technology of row.internship.technologies; track technology) { <span class="technology">{{ technology }}</span> } @empty { <span>Nije navedeno</span> }</div></td>
                   <td class="period-cell"><span>{{ row.internship.startDate | date:'d MMM y' }}</span><span>{{ row.internship.endDate | date:'d MMM y' }}</span></td>
                   <td>
                     @if (row.application?.status || row.internship.applicationStatus; as status) {
-                      <span class="application-status" [class.accepted]="status === 'ACCEPTED'" [class.rejected]="status === 'REJECTED'">{{ status }}</span>
-                    } @else { <span>Not applied</span> }
-                    @if (row.application; as application) { <span class="application-date">Applied {{ application.appliedAt | date:'d MMM y' }}</span> }
+                      <span class="application-status" [class.accepted]="status === 'ACCEPTED'" [class.rejected]="status === 'REJECTED'">{{ statusLabel(status) }}</span>
+                    } @else { <span>Niste prijavljeni</span> }
+                    @if (row.application; as application) { <span class="application-date">Datum prijave {{ application.appliedAt | date:'d MMM y' }}</span> }
                   </td>
-                  <td><a [routerLink]="history ? ['/applications', row.application?.id] : ['/internships', row.internship.id]" [queryParams]="activeQuery" [attr.aria-label]="'View details for ' + row.internship.title">View details</a></td>
+                  <td><a [routerLink]="history ? ['/applications', row.application?.id] : ['/internships', row.internship.id]" [queryParams]="activeQuery" [attr.aria-label]="'Detalji prakse ' + row.internship.title">Detalji</a></td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
       } @else {
-        <div class="empty-state"><h2>{{ page.totalElements ? 'No results on this page.' : history ? 'No applications found.' : 'No internships found.' }}</h2><p>{{ history ? 'Try another title, or browse available internships to submit an application.' : 'Try another title or reset your company and technology filters.' }}</p></div>
+        <div class="empty-state"><h2>{{ page.totalElements ? 'Nema rezultata na ovoj stranici.' : history ? 'Nema prijava.' : 'Nema praksi.' }}</h2><p>{{ history ? 'Promijenite pretragu ili otvorite dostupne prakse.' : 'Promijenite pretragu ili poništite filtere.' }}</p></div>
       }
-      <nav class="catalog-pagination" [attr.aria-label]="history ? 'Application pages' : 'Internship pages'">
-        <button class="secondary" type="button" (click)="pageTo(page.page - 1)" [disabled]="page.page === 0 || loading()">Previous</button>
-        <span>Page {{ page.page + 1 }} of {{ page.totalPages || 1 }}</span>
-        <button class="secondary" type="button" (click)="pageTo(page.page + 1)" [disabled]="page.page + 1 >= page.totalPages || loading()">Next</button>
+      <nav class="catalog-pagination" [attr.aria-label]="history ? 'Stranice prijava' : 'Stranice praksi'">
+        <button class="secondary" type="button" (click)="pageTo(page.page - 1)" [disabled]="page.page === 0 || loading()">Prethodna</button>
+        <span>Stranica {{ page.page + 1 }} od {{ page.totalPages || 1 }}</span>
+        <button class="secondary" type="button" (click)="pageTo(page.page + 1)" [disabled]="page.page + 1 >= page.totalPages || loading()">Sljedeća</button>
       </nav>
     }
   </div>

@@ -49,12 +49,12 @@ public class PracticeServlet extends HttpServlet {
             request.getSession().invalidate();
             response.sendRedirect(request.getContextPath() + "/login");
         } else if (status == 403 || status == 404) response.sendError(status);
-        else response.sendError(503, "The portal is temporarily unavailable. Please try again.");
+        else response.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo.");
         return false;
     }
     private void failure(HttpServletRequest request, HttpServletResponse response, IOException exception) throws IOException {
         if (exception instanceof BackendAuthClient.BackendException backend && !status(request, response, backend.status)) return;
-        response.sendError(503, "The portal is temporarily unavailable. Please try again.");
+        response.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo.");
     }
     private Map<?, ?> map(JsonNode node) { return MAPPER.convertValue(node, Map.class); }
 
@@ -127,12 +127,12 @@ public class PracticeServlet extends HttpServlet {
             String gradeText = ((String) form.get("grade")).strip();
             Integer grade = null;
             String error = null;
-            if (feedback.length() > 5000 || (!FACULTY && feedback.isBlank())) error = "Enter feedback within the stated limit.";
+            if (feedback.length() > 5000 || (!FACULTY && feedback.isBlank())) error = "Unesite komentar u okviru navedenog ograničenja.";
             try {
                 if (!gradeText.isEmpty()) grade = Integer.valueOf(gradeText);
                 if ((FACULTY && grade == null) || (grade != null && (grade < detail.path("gradeMin").asInt() || grade > detail.path("gradeMax").asInt())))
-                    error = "Enter a whole-number grade within the displayed range.";
-            } catch (NumberFormatException exception) { error = "Enter a whole-number grade within the displayed range."; }
+                    error = "Unesite cjelobrojnu ocjenu u prikazanom rasponu.";
+            } catch (NumberFormatException exception) { error = "Unesite cjelobrojnu ocjenu u prikazanom rasponu."; }
             if (error == null) {
                 Map<String, Object> payload = new LinkedHashMap<>();
                 payload.put("feedback", feedback);
@@ -146,8 +146,8 @@ public class PracticeServlet extends HttpServlet {
                 }
                 if (result.status() == 409) {
                     request.setAttribute("stale", true);
-                    error = "This evaluation changed in another tab. Your text is preserved; reload the latest evaluation before editing again.";
-                } else if (result.status() == 400) error = "The evaluation could not be saved. Check the feedback and grade.";
+                    error = "Ocjena je izmijenjena u drugoj kartici. Vaš tekst je sačuvan; učitajte posljednju ocjenu prije nove izmjene.";
+                } else if (result.status() == 400) error = "Ocjena nije sačuvana. Provjerite komentar i ocjenu.";
                 else { status(request, response, result.status()); return; }
             }
             request.setAttribute("form", form);

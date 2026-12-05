@@ -64,9 +64,9 @@ public final class BackendStatusClient {
 
     private static String label(String value) {
         return switch (value) {
-            case "UP" -> "Available";
-            case "DOWN" -> "Unavailable";
-            default -> "Unknown";
+            case "UP" -> "Dostupno";
+            case "DOWN" -> "Nedostupno";
+            default -> "Nepoznato";
         };
     }
 
@@ -75,7 +75,7 @@ public final class BackendStatusClient {
         private final String database;
 
         private Status(String backend, String database) { this.backend = backend; this.database = database; }
-        static Status unavailable() { return new Status("Unavailable", "Unknown"); }
+        static Status unavailable() { return new Status("Nedostupno", "Nepoznato"); }
         public String getBackend() { return backend; }
         public String getDatabase() { return database; }
     }

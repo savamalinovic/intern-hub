@@ -43,29 +43,29 @@ public class FacultyService {
     }
     @Transactional(readOnly = true)
     public Student student(long id) {
-        return repository.student(id).orElseThrow(() -> FacultyException.missing("Student was not found"));
+        return repository.student(id).orElseThrow(() -> FacultyException.missing("Student nije pronađen"));
     }
     @Transactional
     public Student createStudent(CreateStudent request) {
         FacultyValidation.student(request);
         if (repository.usernameExists(request.username()) || repository.studentConflict(request.indexNumber(), request.email(), 0))
-            throw FacultyException.conflict("Username, index number or email already exists");
+            throw FacultyException.conflict("Korisničko ime, broj indeksa ili adresa e-pošte već postoje");
         return insertStudent(request);
     }
     @Transactional
     public Company createCompany(CreateCompany request) {
         FacultyValidation.company(request);
-        if (repository.usernameExists(request.username())) throw FacultyException.conflict("Username already exists");
+        if (repository.usernameExists(request.username())) throw FacultyException.conflict("Korisničko ime već postoji");
         long accountId = repository.createAccount(request.username(), passwords.encode(request.password()), "COMPANY", request.active() == null || request.active());
         long companyId = repository.createCompany(accountId, request);
-        return repository.company(companyId).orElseThrow(() -> FacultyException.missing("Company was not found"));
+        return repository.company(companyId).orElseThrow(() -> FacultyException.missing("Kompanija nije pronađena"));
     }
     @Transactional
     public Company companyStatus(long id, CompanyStatus request) {
-        if (request == null || request.active() == null) throw FacultyException.invalid("Active status is required");
-        var company = repository.company(id).orElseThrow(() -> FacultyException.missing("Company was not found"));
+        if (request == null || request.active() == null) throw FacultyException.invalid("Izaberite da li je nalog aktivan");
+        var company = repository.company(id).orElseThrow(() -> FacultyException.missing("Kompanija nije pronađena"));
         repository.companyStatus(company.accountId(), request.active());
-        return repository.company(id).orElseThrow(() -> FacultyException.missing("Company was not found"));
+        return repository.company(id).orElseThrow(() -> FacultyException.missing("Kompanija nije pronađena"));
     }
     @Transactional
     public Student updateStudent(long id, UpdateStudent request) {
@@ -73,7 +73,7 @@ public class FacultyService {
         repository.lockStudent(id);
         student(id);
         if (repository.studentConflict(request.indexNumber(), request.email(), id))
-            throw FacultyException.conflict("Index number or email already exists");
+            throw FacultyException.conflict("Broj indeksa ili adresa e-pošte već postoje");
         repository.updateStudent(id, request);
         return student(id);
     }
@@ -81,7 +81,7 @@ public class FacultyService {
     public void deleteStudent(long id) {
         repository.lockStudent(id);
         var student = student(id);
-        if (repository.hasHistory(id)) throw FacultyException.conflict("Student has application or recommendation history and cannot be deleted");
+        if (repository.hasHistory(id)) throw FacultyException.conflict("Student ima sačuvane prijave ili preporuke i ne može biti obrisan");
         repository.deleteStudent(student);
     }
     @Transactional
@@ -97,13 +97,13 @@ public class FacultyService {
             boolean duplicate = !usernames.add(request.username());
             duplicate |= !indexes.add(request.indexNumber());
             duplicate |= !emails.add(request.email());
-            if (duplicate) errors.add(new ImportError(row.number(), "Username, index number or email is duplicated in the CSV file"));
+            if (duplicate) errors.add(new ImportError(row.number(), "Korisničko ime, broj indeksa ili adresa e-pošte se ponavljaju u CSV datoteci"));
         }
         var existing = repository.existingStudents(usernames, indexes, emails);
         for (var row : parsed.rows()) {
             var request = row.student();
             if (existing.usernames().contains(request.username()) || existing.indexes().contains(request.indexNumber()) || existing.emails().contains(request.email()))
-                errors.add(new ImportError(row.number(), "Username, index number or email already exists"));
+                errors.add(new ImportError(row.number(), "Korisničko ime, broj indeksa ili adresa e-pošte već postoje"));
         }
         if (!errors.isEmpty()) return new ImportResult(0, List.copyOf(errors));
         // Only after every row has passed validation do we hash passwords and write accounts/profiles.
@@ -122,7 +122,7 @@ public class FacultyService {
     private int pageSize(int page, Integer requestedSize) {
         int size = requestedSize == null ? defaultPageSize : requestedSize;
         if (page < 0 || size < 1 || size > maxPageSize)
-            throw FacultyException.invalid("Page must be nonnegative and size must be between 1 and " + maxPageSize);
+            throw FacultyException.invalid("Broj stranice mora biti nenegativan, a broj stavki po stranici između 1 i " + maxPageSize);
         return size;
     }
     private <T> Page<T> page(List<T> items, int page, int size, long count) {

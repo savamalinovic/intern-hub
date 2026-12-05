@@ -43,21 +43,21 @@ public class RecommendationService {
 
     public Page generate(long accountId) {
         if (!generating.add(accountId))
-            throw new RecommendationException(HttpStatus.CONFLICT, "GENERATION_IN_PROGRESS", "Recommendations are already being prepared. Try again shortly.", 2);
+            throw new RecommendationException(HttpStatus.CONFLICT, "GENERATION_IN_PROGRESS", "Izrada preporuka je u toku. Pokušajte uskoro ponovo.", 2);
         try {
             Snapshot source = snapshots.load(accountId);
             Query query = query(0, null, null);
             Page existing = view(source, query);
             if (existing.status() == Status.READY || existing.status() == Status.EMPTY) return existing;
             if (existing.status() == Status.CV_REQUIRED)
-                throw new RecommendationException(HttpStatus.CONFLICT, "CV_REQUIRED", "Save your CV before requesting recommendations.");
+                throw new RecommendationException(HttpStatus.CONFLICT, "CV_REQUIRED", "Sačuvajte biografiju prije izrade preporuka.");
             if (!scorer.configured())
-                throw new RecommendationException(HttpStatus.SERVICE_UNAVAILABLE, "AI_NOT_CONFIGURED", "Recommendations are temporarily unavailable. You can browse internships instead.");
+                throw new RecommendationException(HttpStatus.SERVICE_UNAVAILABLE, "AI_NOT_CONFIGURED", "Preporuke trenutno nisu dostupne. Možete pregledati oglase za praksu.");
             List<Score> scores = normalizedScores(source.catalog(), scorer.score(source.cvText(), source.catalog()));
             snapshots.persistIfCurrent(source, scores);
             Page result = view(snapshots.load(accountId), query);
             if (result.status() != Status.READY && result.status() != Status.EMPTY)
-                throw new RecommendationException(HttpStatus.CONFLICT, "SOURCE_CHANGED", "Your CV or the internship catalog changed. Try again.");
+                throw new RecommendationException(HttpStatus.CONFLICT, "SOURCE_CHANGED", "Biografija ili oglasi za praksu su izmijenjeni. Pokušajte ponovo.");
             return result;
         } finally { generating.remove(accountId); }
     }
@@ -94,10 +94,10 @@ public class RecommendationService {
         int size = requestedSize == null ? defaultPageSize : requestedSize;
         String value = search == null ? "" : search.strip();
         if (page < 0 || size < 1 || size > maximumPageSize)
-            throw new RecommendationException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Page and size are outside the supported range.");
+            throw new RecommendationException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Broj stranice ili broj stavki po stranici nije u dozvoljenom rasponu.");
         if (value.codePointCount(0, value.length()) > maximumSearch || value.codePoints().anyMatch(point ->
                 Character.isISOControl(point) || point >= 0xD800 && point <= 0xDFFF))
-            throw new RecommendationException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Search text is outside the supported range.");
+            throw new RecommendationException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Tekst pretrage nije u dozvoljenom rasponu.");
         return new Query(page, size, value);
     }
     static List<Score> normalizedScores(List<InternshipInput> catalog, List<Score> scores) {
@@ -118,6 +118,6 @@ public class RecommendationService {
         return List.copyOf(result);
     }
     private static RecommendationException invalidScores() {
-        return new RecommendationException(HttpStatus.BAD_GATEWAY, "AI_INVALID_RESPONSE", "The recommendation service returned an incomplete or invalid result. Try again.");
+        return new RecommendationException(HttpStatus.BAD_GATEWAY, "AI_INVALID_RESPONSE", "Servis za preporuke je vratio nepotpun ili neispravan rezultat. Pokušajte ponovo.");
     }
 }

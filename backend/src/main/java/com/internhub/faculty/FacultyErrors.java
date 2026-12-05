@@ -21,13 +21,13 @@ public class FacultyErrors {
     }
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<Map<String, String>> conflict() {
-        return error(HttpStatus.CONFLICT, "The operation conflicts with an existing account, student or retained history");
+        return error(HttpStatus.CONFLICT, "Izmjena je u sukobu sa postojećim nalogom, studentom ili sačuvanom istorijom");
     }
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
             MissingServletRequestParameterException.class, MissingServletRequestPartException.class, MultipartException.class})
-    ResponseEntity<Map<String, String>> invalid() { return error(HttpStatus.BAD_REQUEST, "Invalid request or upload"); }
+    ResponseEntity<Map<String, String>> invalid() { return error(HttpStatus.BAD_REQUEST, "Neispravan zahtjev ili datoteka"); }
     @ExceptionHandler(DataAccessException.class)
-    ResponseEntity<Map<String, String>> unavailable() { return error(HttpStatus.SERVICE_UNAVAILABLE, "Account management is temporarily unavailable"); }
+    ResponseEntity<Map<String, String>> unavailable() { return error(HttpStatus.SERVICE_UNAVAILABLE, "Upravljanje nalozima trenutno nije dostupno"); }
     private ResponseEntity<Map<String, String>> error(HttpStatus status, String message) {
         return ResponseEntity.status(status).body(Map.of("error", message));
     }

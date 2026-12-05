@@ -7,14 +7,14 @@
   function validate() {
     for (const input of [current, next, confirmation]) {
       input.setCustomValidity(new TextEncoder().encode(input.value).length > 72
-        ? 'Use a shorter password (maximum 72 UTF-8 bytes).' : '');
+        ? 'Unesite kraću lozinku (najviše 72 UTF-8 bajta).' : '');
     }
     if (!next.validationMessage && next.value && next.value === current.value)
-      next.setCustomValidity('Choose a password different from the current password.');
+      next.setCustomValidity('Nova lozinka mora se razlikovati od trenutne.');
     if (!next.validationMessage && next.value && !next.value.trim())
-      next.setCustomValidity('Enter a password containing at least one non-space character.');
+      next.setCustomValidity('Lozinka mora sadržati bar jedan znak koji nije razmak.');
     if (!confirmation.validationMessage && confirmation.value !== next.value)
-      confirmation.setCustomValidity('The new passwords must match.');
+      confirmation.setCustomValidity('Nove lozinke moraju biti jednake.');
   }
   form.addEventListener('input', validate);
   form.addEventListener('submit', event => {

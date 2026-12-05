@@ -38,10 +38,10 @@ public class InternshipServlet extends HttpServlet {
             BackendAuthClient.Result result = client.get(path);
             if (result.status() == 401) { req.getSession().invalidate(); res.sendRedirect(req.getContextPath() + "/login"); return; }
             if (result.status() == 403) { res.sendError(403); return; }
-            if (result.status() == 404) { res.setStatus(404); req.setAttribute("error", "Internship not found."); req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, res); return; }
-            if (result.status() != 200 || result.body() == null) { res.sendError(503, "The portal is temporarily unavailable. Please try again."); return; }
+            if (result.status() == 404) { res.setStatus(404); req.setAttribute("error", "Praksa nije pronađena."); req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, res); return; }
+            if (result.status() != 200 || result.body() == null) { res.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo."); return; }
             req.setAttribute("data", MAPPER.convertValue(result.body(), Map.class));
             req.getRequestDispatcher("/WEB-INF/views/internship-" + (detail ? "detail" : "list") + ".jsp").forward(req, res);
-        } catch (IOException ex) { res.sendError(503, "The portal is temporarily unavailable. Please try again."); }
+        } catch (IOException ex) { res.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo."); }
     }
 }

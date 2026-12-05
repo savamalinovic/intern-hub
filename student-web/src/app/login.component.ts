@@ -15,25 +15,17 @@ function passwordBytes(control: AbstractControl<string>): ValidationErrors | nul
   imports: [ReactiveFormsModule],
   template: `
     <section class="login-layout">
-      <div class="intro">
-        <p class="eyebrow"><span></span> STUDENT PORTAL</p>
-        <h1>Your next chapter<br>starts <em>here.</em></h1>
-        <p>Sign in to access your student workspace on InternHub.</p>
-      </div>
       <div class="panel">
-        <p class="section-label">WELCOME BACK</p>
-        <h2>Sign in</h2>
-        <p class="panel-copy">Enter your student account details to continue.</p>
+        <h2>Prijava</h2>
         @if (message()) { <p class="alert" role="alert">{{ message() }}</p> }
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          <label for="username">Username</label>
+          <label for="username">Korisničko ime</label>
           <input id="username" formControlName="username" autocomplete="username" maxlength="100" [attr.aria-invalid]="invalid('username')">
-          @if (invalid('username')) { <p class="field-error">Enter your username (up to 100 characters).</p> }
-          <label for="password">Password</label>
+          @if (invalid('username')) { <p class="field-error">Unesite korisničko ime, najviše 100 znakova.</p> }
+          <label for="password">Lozinka</label>
           <input id="password" type="password" formControlName="password" autocomplete="current-password" maxlength="128" [attr.aria-invalid]="invalid('password')">
-          <p class="field-help">Passwords must be no more than 72 UTF-8 bytes.</p>
-          @if (invalid('password')) { <p class="field-error">Enter a password of up to 128 characters and 72 UTF-8 bytes.</p> }
-          <button type="submit" [disabled]="pending()">{{ pending() ? 'Signing in…' : 'Sign in' }} <span aria-hidden="true">↗</span></button>
+          @if (invalid('password')) { <p class="field-error">Unesite lozinku, najviše 128 znakova i 72 UTF-8 bajta.</p> }
+          <button type="submit" [disabled]="pending()">{{ pending() ? 'Prijavljivanje…' : 'Prijava' }}</button>
         </form>
       </div>
     </section>
@@ -46,8 +38,8 @@ export class LoginComponent {
   private readonly route = inject(ActivatedRoute);
   readonly pending = signal(false);
   readonly message = signal(this.route.snapshot.queryParamMap.has('expired')
-    ? 'Your session has expired. Please sign in again.'
-    : this.route.snapshot.queryParamMap.has('unavailable') ? 'The service is unavailable. Please try again.' : '');
+    ? 'Sesija je istekla. Prijavite se ponovo.'
+    : this.route.snapshot.queryParamMap.has('unavailable') ? 'Servis trenutno nije dostupan. Pokušajte ponovo.' : '');
   readonly form = this.fb.group({
     username: ['', [Validators.required, Validators.maxLength(100)]],
     password: ['', [Validators.required, Validators.maxLength(128), passwordBytes]]
@@ -75,9 +67,9 @@ export class LoginComponent {
       error: (error: HttpErrorResponse) => {
         this.auth.clear();
         this.message.set(error.status === 401
-          ? 'Unable to sign in with those credentials.'
-          : error.status === 400 ? 'Check your account details and try again.'
-            : 'The service is unavailable. Please try again.');
+          ? 'Prijava nije uspjela. Provjerite korisničko ime i lozinku.'
+          : error.status === 400 ? 'Provjerite podatke za prijavu i pokušajte ponovo.'
+            : 'Servis trenutno nije dostupan. Pokušajte ponovo.');
       }
     });
   }

@@ -14,6 +14,14 @@ import uuid
 
 ROOT = Path(__file__).resolve().parent.parent
 PASSWORD = 'RecommendationTest123!'
+DEMO_MODEL = 'internhub-demo-fixture'
+DEMO_SCORES = {
+    'Praksa za razvoj Angular interfejsa': (0.96, 'Angular, TypeScript i CSS iz CV-a odgovaraju radu na obrascima i tabelama.'),
+    'Praksa za dizajn korisničkog interfejsa': (0.85, 'Interesovanje za pristupačne interfejse i znanje CSS-a odgovaraju radu na obrascima.'),
+    'Praksa za razvoj veb-prodavnica': (0.77, 'Iskustvo sa veb-obrascima i znanje CSS-a mogu pomoći pri izradi prodajnih stranica.'),
+    'Praksa za ručno testiranje aplikacija': (0.65, 'Rad na veb-obrascima pruža osnovu za provjeru korisničkih tokova.'),
+    'Praksa za React aplikacije': (0.58, 'Iskustvo u izradi veb-interfejsa je primjenjivo, ali CV ne navodi React.'),
+}
 
 
 class Client:
@@ -87,6 +95,15 @@ class FixtureModel:
             self.entered.clear()
             self.release.clear()
 
+    @staticmethod
+    def result(item, scores, demo):
+        if demo:
+            score, explanation = DEMO_SCORES.get(item['title'], (0.10, 'Oglas se slabije podudara sa primjerom CV-a.'))
+        else:
+            score = scores.get(str(item['id']), 0.1)
+            explanation = 'AI fixture fit for software skills. <script>literal text</script>'
+        return {'internshipId': item['id'], 'score': score, 'explanation': explanation}
+
     def handler(self):
         state = self
 
@@ -141,8 +158,7 @@ class FixtureModel:
                     return
                 messages = body.get('messages', [])
                 data = json.loads(next(message['content'] for message in reversed(messages) if message.get('role') == 'user'))
-                items = [{'internshipId': item['id'], 'score': scores.get(str(item['id']), 0.1),
-                          'explanation': 'AI fixture fit for software skills. <script>literal text</script>'}
+                items = [state.result(item, scores, body.get('model') == DEMO_MODEL)
                          for item in data['internships']]
                 if mode == 'missing':
                     items = items[1:]
@@ -183,7 +199,7 @@ def model_server(port=0):
 
 
 @contextlib.contextmanager
-def verification_backend(model_port, port=0, state=None):
+def verification_backend(model_port, port=0, state=None, model='test-model'):
     if not port:
         with socket.socket() as listener:
             listener.bind(('127.0.0.1', 0))
@@ -195,7 +211,7 @@ def verification_backend(model_port, port=0, state=None):
                    '--server.address=127.0.0.1', '--server.port=' + str(port), '--spring.config.import=', '--spring.profiles.active=dev',
                    '--debug=false', '--logging.level.root=WARN', '--internhub.ai.enabled=true', '--internhub.ai.provider=groq',
                    '--internhub.ai.base-url=http://127.0.0.1:' + str(model_port) + '/openai/v1',
-                   '--internhub.ai.api-key=local-test-key', '--internhub.ai.model=test-model', '--internhub.ai.timeout-seconds=2',
+                   '--internhub.ai.api-key=local-test-key', '--internhub.ai.model=' + model, '--internhub.ai.timeout-seconds=2',
                    '--internhub.ai.connect-timeout-seconds=1', '--internhub.ai.total-timeout-seconds=8', '--internhub.ai.max-retries=0',
                    '--internhub.ai.max-response-bytes=8192', '--internhub.ai.max-batch-internships=4']
         process = subprocess.Popen(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
@@ -233,11 +249,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Run a local fixture model, optionally with a verification backend.')
     parser.add_argument('--model-port', type=int, default=18765)
     parser.add_argument('--backend-port', type=int)
+    parser.add_argument('--demo', action='store_true', help='Use scripted scores for the seeded student.milica CV.')
     arguments = parser.parse_args()
+    if arguments.demo and not arguments.backend_port:
+        parser.error('--demo requires --backend-port')
     try:
         with model_server(arguments.model_port) as (state, model_port):
             if arguments.backend_port:
-                with verification_backend(model_port, arguments.backend_port, state):
+                model = DEMO_MODEL if arguments.demo else 'test-model'
+                with verification_backend(model_port, arguments.backend_port, state, model):
                     print('Local fixture model and verification backend ready.', flush=True)
                     threading.Event().wait()
             else:

@@ -1,0 +1,33 @@
+# Requirements coverage
+
+This matrix maps the assignment and subsequent clarifications to implemented source and repeatable checks. Paths are relative to the repository root. The scripts are verification entry points, not a claim that every check has run on every environment; actual execution evidence is recorded in [the milestone plan](plan.md).
+
+| Requirement | Implementation entry points | Verification entry points |
+| --- | --- | --- |
+| Three role-specific applications and a Spring Boot REST backend | `student-web/src/app/`, both JSP modules' `src/main/java/` and `src/main/webapp/WEB-INF/views/`, `backend/src/main/java/com/internhub/` | `mvn verify`, Angular production build, `verify-foundation.py` |
+| Faculty Servlet/JSP Model 2; company JSP | `faculty-web/.../ManagementServlet.java`, `InternshipServlet.java`, `PracticeServlet.java`; matching company controllers; views under `WEB-INF` | Authentication, faculty, internship and tracking browser scripts |
+| One database accessed only by backend; no custom routines or triggers | Backend JDBC repositories, `db/migration/`, Maven dependencies and `compose.yaml` | `verify-foundation.py` checks database constraints and custom-routine/trigger absence; `verify-fresh-database.py` checks clean migrations |
+| Database-backed login, role and ownership checks, approved companies only | Backend `auth/`, `SecurityConfiguration.java`, `AccountStatusFilter.java`; Angular guard; JSP `AuthFilter.java` and session clients | `AuthenticationHttpTest`, `verify-authentication.py`, `verify-authentication-browser.mjs`; domain ownership checks in live scripts |
+| Faculty company accounts and activation/deactivation | Backend `faculty/`, faculty `ManagementServlet.java` | `FacultyServiceTest`, `verify-faculty-management.py`, `verify-faculty-browser.mjs` |
+| Faculty student CRUD and atomic CSV upload | `FacultyService.java`, `StudentCsvReader.java`, `FacultyValidation.java`, faculty forms; `docs/examples/students-import.csv` | CSV/service tests, faculty API/browser scripts covering invalid rows, duplicates and no partial imports |
+| Company internship CRUD; faculty read-only overview | Backend `internships/`, both portals' `InternshipServlet.java` | Internship service/HTTP tests, `verify-internships.py`, `verify-internships-browser.mjs` |
+| Public RSS internship information | `RssController.java`, `RssWriter.java`, public internship API | `RssWriterTest`, `verify-internships.py` XML, links, escaping and availability checks |
+| Structured student CV, photograph and PDF; company applicant CV access | Backend `cv/` and `cv/pdf/`, Angular `cv.component.*`, company `CandidateServlet.java` | CV service/HTTP/photo/PDF tests, `verify-cv.py`, `verify-cv-browser.mjs` |
+| Student internship table, details, company/technology filtering and application | Backend `applications/`, Angular `internship-list.component.*` and `internship-detail.component.*` | Application service/HTTP tests, `verify-applications.py`, `verify-applications-browser.mjs` |
+| Preserve pending, accepted and rejected student history | `ApplicationRepository.java`, historical detail API and Angular history routes | Application live API/browser checks include unavailable advertisements and inactive companies |
+| Company review and final accept/reject decisions | `CompanyApplicationController.java`, `ApplicationService.java`, company candidate forms | Application live checks include foreign ownership, stale decisions and concurrent requests |
+| Weekly student diary; company feedback; faculty grade | Backend `tracking/`, Angular `practice-*.component.*`, both JSP `PracticeServlet.java` and diary views | Tracking service/HTTP tests, `verify-tracking.py`, `verify-tracking-browser.mjs` |
+| Company password change | Backend `PasswordChangeService.java`, `CompanyPasswordController.java`, company `PasswordServlet.java` and password form | Password service/HTTP tests; tracking API/browser checks verify independent-session revocation |
+| AI receives textual CV and every advertisement, returns validated 0–1 score/explanation; at most five available recommendations | Backend `recommendations/` and `recommendations/ai/`, Angular `recommendations.component.*` | Recommendation service/snapshot/HTTP/provider tests; fixture API/browser scripts; separate real Groq acceptance in the plan |
+| AI remains free, no payment card, credentials outside source | Disabled defaults, configurable Groq/Gemini/Ollama, ignored local properties and environment key support | Fixture scripts use local transport; real Groq acceptance recorded separately; source package excludes local configuration |
+| Search only required in student portal; pagination/consistent appearance | Student catalog/history title search, saved CV preview search, practice title/activities search and recommendation title search; portal styles and bounded list endpoints | Corresponding feature browser scripts check search/pagination and 390-by-844 layouts; faculty/company lists have no search controls |
+| Client validation plus authoritative efficient backend validation; parameters in properties | Angular reactive/native forms, JSP form constraints, bounded backend validators, transactional services, property files and limits | Domain unit/HTTP/live/browser checks cover bounds, malformed values, stale revisions and safe errors |
+| Complete source, data model and test data | All four modules, architecture relationship diagram, versioned schema and development-only seed migrations | Build checks, empty-schema migration check and [local demonstration guide](local-demonstration.md) |
+
+Java class paths above abbreviate `src/main/java/com/internhub/`; backend tests live under `backend/src/test/java/com/internhub/`. Verification scripts live under `scripts/`.
+
+## Documented implementation choices
+
+The assignment leaves some workflow details open. The implementation uses one application per student/internship, final company decisions, no CV prerequisite for applying, current CV/advertisement views rather than immutable submission snapshots, accepted-only practice tracking, Monday-starting overlapping weeks and a configurable default grade range of 1–10. Future diary weeks are allowed and saved diaries/evaluations remain editable. These choices are explained in [requirements](requirements.md) and [architecture](architecture.md).
+
+The PDF is a local Europass-style layout with embedded licensed fonts; it does not call an external Europass service. RSS links expose public JSON details. Physical-device and HTTPS deployment verification remain pending. Local fixtures establish provider protocol/error handling; they do not establish the availability of every model or free quota for another account.

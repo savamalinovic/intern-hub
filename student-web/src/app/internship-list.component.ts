@@ -1,3 +1,4 @@
+import { applicationStatusLabel } from './ui-labels';
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
@@ -23,6 +24,7 @@ interface ListingPage extends Omit<ResultPage<ListingRow>, 'items'> {
   templateUrl: './internship-list.component.html'
 })
 export class InternshipListComponent {
+  readonly statusLabel = applicationStatusLabel;
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -57,7 +59,7 @@ export class InternshipListComponent {
         if (q.length > 100 || !this.validNumber(page, true) || Number(page) > 2147483647
             || (companyId && !this.validNumber(companyId)) || (technologyId && !this.validNumber(technologyId))) {
           this.loading.set(false);
-          this.error.set('The search address is invalid. Reset the search to continue.');
+          this.error.set('Adresa pretrage nije ispravna. Poništite pretragu.');
           return of(null);
         }
         let params = new HttpParams().set('page', page).set('size', '10');
@@ -123,7 +125,7 @@ export class InternshipListComponent {
       next: filters => this.filters.set(filters),
       error: (error: HttpErrorResponse) => {
         if (error.status === 401) this.fail(error);
-        else this.filterError.set('Company and technology filters are temporarily unavailable. Title search is still available.');
+        else this.filterError.set('Filteri kompanija i tehnologija trenutno nisu dostupni. Pretraga po nazivu je dostupna.');
       }
     });
   }
@@ -136,7 +138,7 @@ export class InternshipListComponent {
     if (error.status === 401) {
       this.auth.clear();
       void this.router.navigate(['/login'], { queryParams: { expired: '1' } });
-    } else if (error.status === 400) this.error.set('The search could not be used. Reset the search and try again.');
-    else this.error.set('The list is temporarily unavailable. Please try again.');
+    } else if (error.status === 400) this.error.set('Pretraga nije ispravna. Poništite je i pokušajte ponovo.');
+    else this.error.set('Spisak trenutno nije dostupan. Pokušajte ponovo.');
   }
 }

@@ -17,7 +17,7 @@ async function mutate(path,method,data){
 async function signIn(page,base,username,password){
  await page.goto(base+'/login');
  await page.locator('#username').fill(username);await page.locator('#password').fill(password);
- await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.waitForURL(/\/home$/);
+ await page.getByRole('button',{name:'Prijava',exact:true}).click();await page.waitForURL(/\/home$/);
 }
 function cleanup(){
  const condition=`LEFT(username,${prefix.length})='${prefix}'`;
@@ -29,8 +29,8 @@ try{
  const companyContext=await browser.newContext({viewport:{width:390,height:844}});
  const page=await companyContext.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await signIn(page,companyBase,prefix,password);
- await page.getByRole('link',{name:'Internships',exact:true}).click();
- await page.getByRole('link',{name:'Create internship',exact:true}).click();
+ await page.getByRole('link',{name:'Oglasi za praksu',exact:true}).first().click();
+ await page.getByRole('link',{name:'Dodaj praksu',exact:true}).click();
  const title=prefix+' & <Practice>';
  await page.locator('[name="title"]').fill(title);
  await page.locator('[name="description"]').fill('Learn Java & Angular. <script>window.untrustedExecuted=true</script>');
@@ -39,36 +39,36 @@ try{
  await page.locator('[name="endDate"]').fill('2090-06-30');
  await page.locator('[name="technologies"]').fill(prefix+' Java, '+prefix+' Angular');
  assert.equal(await page.locator('[name="status"]').inputValue(),'DRAFT');
- await page.getByRole('button',{name:'Save internship',exact:true}).click();await page.waitForURL(/\/internships$/);
- await page.locator('tr').filter({hasText:title}).getByRole('link',{name:'View',exact:true}).click();
+ await page.getByRole('button',{name:'Sačuvaj praksu',exact:true}).click();await page.waitForURL(/\/internships$/);
+ await page.locator('tr').filter({hasText:title}).getByRole('link',{name:'Pregled',exact:true}).click();
  await page.getByRole('heading',{name:title,exact:true}).waitFor();
  assert.equal(await page.evaluate(()=>window.untrustedExecuted),undefined);
  const id=new URL(page.url()).searchParams.get('id');assert(id);
  assert.equal((await api.get('/api/public/internships/'+id)).status(),404);
  const facultyContext=await browser.newContext({viewport:{width:390,height:844}});const faculty=await facultyContext.newPage();
  await signIn(faculty,facultyBase,'faculty.demo','InternHub123!');
- await faculty.getByRole('link',{name:'Internships',exact:true}).click();
- await faculty.locator('tr').filter({hasText:title}).getByRole('link',{name:'View',exact:true}).click();
+ await faculty.getByRole('link',{name:'Oglasi za praksu',exact:true}).first().click();
+ await faculty.locator('tr').filter({hasText:title}).getByRole('link',{name:'Pregled',exact:true}).click();
  await faculty.getByRole('heading',{name:title,exact:true}).waitFor();
- assert.equal(await faculty.getByRole('link',{name:'Edit internship',exact:true}).count(),0);
- await page.getByRole('link',{name:'Edit internship',exact:true}).click();
+ assert.equal(await faculty.getByRole('link',{name:'Izmijeni praksu',exact:true}).count(),0);
+ await page.getByRole('link',{name:'Izmijeni praksu',exact:true}).click();
  const second=await companyContext.newPage();await second.goto(companyBase+'/internships/edit?id='+id);
  await second.locator('[name="description"]').fill('Updated public practice & <details>');
  await second.locator('[name="status"]').selectOption('PUBLISHED');
- await second.getByRole('button',{name:'Save internship',exact:true}).click();await second.waitForURL(/\/internships$/);
- const [stale]=await Promise.all([page.waitForResponse(r=>r.url().includes('/internships/edit')&&r.request().method()==='POST'),page.getByRole('button',{name:'Save internship',exact:true}).click()]);
+ await second.getByRole('button',{name:'Sačuvaj praksu',exact:true}).click();await second.waitForURL(/\/internships$/);
+ const [stale]=await Promise.all([page.waitForResponse(r=>r.url().includes('/internships/edit')&&r.request().method()==='POST'),page.getByRole('button',{name:'Sačuvaj praksu',exact:true}).click()]);
  assert.equal(stale.status(),409);await page.getByRole('alert').waitFor();
- await page.getByRole('link',{name:'Reload the latest version',exact:true}).click();
+ await page.getByRole('link',{name:'Učitaj posljednju verziju',exact:true}).click();
  assert.equal(await page.locator('[name="description"]').inputValue(),'Updated public practice & <details>');
  assert.equal((await api.get('/api/public/internships/'+id)).status(),200);
  const rss=await (await api.get('/rss/internships.xml')).text();assert(rss.includes(prefix));
  await page.locator('[name="status"]').selectOption('CLOSED');
- await page.getByRole('button',{name:'Save internship',exact:true}).click();await page.waitForURL(/\/internships$/);
+ await page.getByRole('button',{name:'Sačuvaj praksu',exact:true}).click();await page.waitForURL(/\/internships$/);
  assert.equal((await api.get('/api/public/internships/'+id)).status(),404);
- await page.locator('tr').filter({hasText:title}).getByRole('link',{name:'View',exact:true}).click();
+ await page.locator('tr').filter({hasText:title}).getByRole('link',{name:'Pregled',exact:true}).click();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Company mobile page overflow');
  if(process.env.SCREENSHOT_DIR)await page.screenshot({path:process.env.SCREENSHOT_DIR+'/company-internship.png',fullPage:true});
- await page.locator('[name="confirm"]').check();await page.getByRole('button',{name:'Delete internship',exact:true}).click();await page.waitForURL(/\/internships$/);
+ await page.locator('[name="confirm"]').check();await page.getByRole('button',{name:'Obriši praksu',exact:true}).click();await page.waitForURL(/\/internships$/);
  assert.equal(await page.locator('tr').filter({hasText:title}).count(),0);
  await faculty.goto(facultyBase+'/internships');
  assert(await faculty.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Faculty mobile page overflow');

@@ -7,7 +7,7 @@ public class CvException extends RuntimeException {
     private CvException(HttpStatus status, String message) { super(message); this.status = status; }
     public HttpStatus status() { return status; }
     public static CvException invalid(String message) { return new CvException(HttpStatus.BAD_REQUEST, message); }
-    public static CvException missing() { return new CvException(HttpStatus.NOT_FOUND, "CV or resource was not found"); }
-    public static CvException stale() { return new CvException(HttpStatus.CONFLICT, "CV changed; reload it before saving"); }
-    public static CvException tooLarge() { return new CvException(HttpStatus.PAYLOAD_TOO_LARGE, "Photo exceeds the supported size"); }
+    public static CvException missing() { return new CvException(HttpStatus.NOT_FOUND, "Biografija ili traženi podatak nisu pronađeni"); }
+    public static CvException stale() { return new CvException(HttpStatus.CONFLICT, "Biografija je izmijenjena. Učitajte je ponovo prije čuvanja"); }
+    public static CvException tooLarge() { return new CvException(HttpStatus.PAYLOAD_TOO_LARGE, "Fotografija je veća od dozvoljene veličine"); }
 }

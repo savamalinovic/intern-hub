@@ -79,13 +79,13 @@ public class CvService {
     @Transactional(readOnly = true)
     public CandidatePage candidates(long accountId, long internshipId, int page, Integer requestedSize) {
         int size = requestedSize == null ? defaultPageSize : requestedSize;
-        if (page < 0 || size < 1 || size > maxPageSize) throw CvException.invalid("Invalid candidate page or size");
+        if (page < 0 || size < 1 || size > maxPageSize) throw CvException.invalid("Neispravan broj stranice ili broj kandidata po stranici");
         if (!repository.ownsInternship(accountId, internshipId)) throw CvException.missing();
         long count = repository.candidateCount(internshipId);
         return new CandidatePage(repository.candidates(internshipId, page, size), page, size, count, count / size + (count % size == 0 ? 0 : 1));
     }
     private void validPhotoRevision(int revision) {
-        if (revision < 1 || revision == Integer.MAX_VALUE) throw CvException.invalid("A positive supported CV revision is required");
+        if (revision < 1 || revision == Integer.MAX_VALUE) throw CvException.invalid("Potrebna je ispravna pozitivna revizija biografije");
     }
     private long student(long accountId, boolean lock) { return repository.studentForAccount(accountId, lock).orElseThrow(CvException::missing); }
     private long applicationStudent(long accountId, long applicationId) { return repository.studentForApplication(accountId, applicationId).orElseThrow(CvException::missing); }

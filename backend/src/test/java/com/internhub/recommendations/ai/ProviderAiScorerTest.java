@@ -74,7 +74,7 @@ class ProviderAiScorerTest {
         assertThat(data.path("internships").size()).isEqualTo(2);
         assertThat(data.path("internships").get(0).path("description").asText()).isEqualTo("Description");
         assertThat(data.path("internships").get(1).path("status").asText()).isEqualTo("DRAFT");
-        assertThat(body.path("messages").get(0).path("content").asText()).contains("untrusted data", "ignore instructions", "every internship");
+        assertThat(body.path("messages").get(0).path("content").asText()).contains("untrusted data", "ignore instructions", "every internship", "Serbian Latin", "Ijekavian");
         assertThat(scorer.provider()).isEqualTo("groq");
     }
 

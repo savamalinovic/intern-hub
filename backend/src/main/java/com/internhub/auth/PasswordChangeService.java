@@ -19,14 +19,14 @@ public class PasswordChangeService {
     @Transactional
     public void change(AccountPrincipal principal, ChangeRequest request) {
         if (request == null || !valid(request.currentPassword()) || !valid(request.newPassword()) || request.newPassword().isBlank())
-            throw new ChangeException(HttpStatus.BAD_REQUEST, "Passwords are required and must not exceed 72 UTF-8 bytes or 128 characters");
-        var account = accounts.lockCompany(principal.id()).orElseThrow(() -> new ChangeException(HttpStatus.UNAUTHORIZED, "Sign in again"));
+            throw new ChangeException(HttpStatus.BAD_REQUEST, "Unesite lozinke dužine do 128 znakova i najviše 72 UTF-8 bajta");
+        var account = accounts.lockCompany(principal.id()).orElseThrow(() -> new ChangeException(HttpStatus.UNAUTHORIZED, "Prijavite se ponovo"));
         if (principal.role() != Role.COMPANY || account.credentialVersion() != principal.credentialVersion())
-            throw new ChangeException(HttpStatus.UNAUTHORIZED, "Sign in again");
+            throw new ChangeException(HttpStatus.UNAUTHORIZED, "Prijavite se ponovo");
         if (!passwords.matches(request.currentPassword(), account.passwordHash()))
-            throw new ChangeException(HttpStatus.BAD_REQUEST, "The current password is incorrect");
+            throw new ChangeException(HttpStatus.BAD_REQUEST, "Trenutna lozinka nije ispravna");
         if (request.currentPassword().equals(request.newPassword()))
-            throw new ChangeException(HttpStatus.BAD_REQUEST, "Choose a new password different from the current password");
+            throw new ChangeException(HttpStatus.BAD_REQUEST, "Nova lozinka mora biti različita od trenutne");
         accounts.changePassword(account.id(), passwords.encode(request.newPassword()));
     }
 
