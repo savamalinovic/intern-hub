@@ -28,12 +28,12 @@ public class InternshipServlet extends HttpServlet {
     private boolean handle(HttpServletRequest req, HttpServletResponse resp, int status) throws IOException {
         if (status == 401) { req.getSession().invalidate(); resp.sendRedirect(req.getContextPath() + "/login"); return false; }
         if (status == 403 || status == 404) { resp.sendError(status); return false; }
-        if (status >= 500) { resp.sendError(503, "The portal is temporarily unavailable. Please try again."); return false; }
+        if (status >= 500) { resp.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo."); return false; }
         return true;
     }
     private void failure(HttpServletRequest req, HttpServletResponse resp, IOException ex) throws IOException {
         if (ex instanceof BackendAuthClient.BackendException b && !handle(req, resp, b.status)) return;
-        resp.sendError(503, "The portal is temporarily unavailable. Please try again.");
+        resp.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo.");
     }
     private Long id(HttpServletRequest req) {
         try { long id = Long.parseLong(req.getParameter("id")); return id > 0 ? id : null; }
@@ -86,7 +86,7 @@ public class InternshipServlet extends HttpServlet {
                 if (!handle(req, resp, result.status())) return;
                 if (result.status() == 409) { resp.sendRedirect(req.getContextPath() + "/internships/view?id=" + id + "&referenced=yes"); return; }
                 if (result.status() != 204) { resp.sendError(503); return; }
-                req.getSession().setAttribute("internshipFlash", "Internship deleted."); resp.sendRedirect(req.getContextPath() + "/internships"); return;
+                req.getSession().setAttribute("internshipFlash", "Praksa je obrisana."); resp.sendRedirect(req.getContextPath() + "/internships"); return;
             }
             Map<String, Object> form = new LinkedHashMap<>();
             for (String field : List.of("title", "description", "requirements", "startDate", "endDate", "status", "technologies", "revision")) form.put(field, Optional.ofNullable(req.getParameter(field)).orElse(""));
@@ -98,9 +98,9 @@ public class InternshipServlet extends HttpServlet {
                 if (editing) payload.put("revision", Integer.parseInt((String) form.get("revision"))); else payload.remove("revision");
                 var result = client(req).mutate(editing ? "PUT" : "POST", "/api/company/internships" + (editing ? "/" + id : ""), payload);
                 if (!handle(req, resp, result.status())) return;
-                if (result.status() == (editing ? 200 : 201)) { req.getSession().setAttribute("internshipFlash", editing ? "Internship updated." : "Internship created."); resp.sendRedirect(req.getContextPath() + "/internships"); return; }
-                if (result.status() == 409 && editing) { req.setAttribute("stale", true); error = "This internship has changed. Reload the latest version before editing again."; }
-                else if (result.status() == 400 || result.status() == 409) error = "The internship could not be saved. Check the fields and try again.";
+                if (result.status() == (editing ? 200 : 201)) { req.getSession().setAttribute("internshipFlash", editing ? "Praksa je izmijenjena." : "Praksa je dodata."); resp.sendRedirect(req.getContextPath() + "/internships"); return; }
+                if (result.status() == 409 && editing) { req.setAttribute("stale", true); error = "Praksa je izmijenjena. Učitajte posljednju verziju prije nove izmjene."; }
+                else if (result.status() == 400 || result.status() == 409) error = "Praksa nije sačuvana. Provjerite polja i pokušajte ponovo.";
                 else { resp.sendError(503); return; }
             }
             resp.setStatus(Boolean.TRUE.equals(req.getAttribute("stale")) ? 409 : 400); req.setAttribute("error", error); req.setAttribute("editing", editing); req.setAttribute("form", form); view(req, resp, "internship-form");
@@ -108,13 +108,13 @@ public class InternshipServlet extends HttpServlet {
     }
     private String validate(Map<String, Object> f, boolean editing) {
         String title = ((String) f.get("title")).trim(), description = ((String) f.get("description")).trim(), requirements = (String) f.get("requirements");
-        if (title.isEmpty() || title.length() > 200 || description.isEmpty() || description.length() > 10000 || requirements.length() > 10000) return "Enter a title and description within the stated limits.";
-        if (!List.of("DRAFT", "PUBLISHED", "CLOSED", "ARCHIVED").contains(f.get("status"))) return "Choose a valid status.";
-        try { LocalDate start = LocalDate.parse((String) f.get("startDate")), end = LocalDate.parse((String) f.get("endDate")); if (start.getYear() < 1 || start.getYear() > 9999 || end.getYear() < 1 || end.getYear() > 9999) return "Enter dates with years between 0001 and 9999."; if (end.isBefore(start)) return "The end date must be on or after the start date."; }
-        catch (DateTimeParseException ex) { return "Enter valid start and end dates."; }
+        if (title.isEmpty() || title.length() > 200 || description.isEmpty() || description.length() > 10000 || requirements.length() > 10000) return "Unesite naziv i opis u okviru navedenih ograničenja.";
+        if (!List.of("DRAFT", "PUBLISHED", "CLOSED", "ARCHIVED").contains(f.get("status"))) return "Izaberite ispravan status.";
+        try { LocalDate start = LocalDate.parse((String) f.get("startDate")), end = LocalDate.parse((String) f.get("endDate")); if (start.getYear() < 1 || start.getYear() > 9999 || end.getYear() < 1 || end.getYear() > 9999) return "Unesite datume sa godinama između 0001. i 9999."; if (end.isBefore(start)) return "Datum završetka ne može biti prije datuma početka."; }
+        catch (DateTimeParseException ex) { return "Unesite ispravne datume početka i završetka."; }
         String[] names = ((String) f.get("technologies")).split(",", -1);
-        if (names.length > technologyLimit || Arrays.stream(names).anyMatch(n -> n.trim().isEmpty() || n.trim().length() > 100)) return "Enter between 1 and " + technologyLimit + " technology names, each at most 100 characters.";
-        if (editing) try { if (Integer.parseInt((String) f.get("revision")) < 1) throw new NumberFormatException(); } catch (NumberFormatException ex) { return "Invalid revision. Reload the internship."; }
+        if (names.length > technologyLimit || Arrays.stream(names).anyMatch(n -> n.trim().isEmpty() || n.trim().length() > 100)) return "Unesite od 1 do " + technologyLimit + " naziva tehnologija, najviše 100 znakova po nazivu.";
+        if (editing) try { if (Integer.parseInt((String) f.get("revision")) < 1) throw new NumberFormatException(); } catch (NumberFormatException ex) { return "Neispravna verzija. Ponovo učitajte praksu."; }
         f.put("title", title); f.put("description", description); return null;
     }
 }

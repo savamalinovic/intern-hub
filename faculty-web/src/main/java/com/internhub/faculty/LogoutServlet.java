@@ -11,7 +11,7 @@ public class LogoutServlet extends HttpServlet {
         if (!PortalSecurity.valid(session, request.getParameter("csrf"))) { response.sendError(403); return; }
         BackendAuthClient client = (BackendAuthClient) session.getAttribute(PortalSecurity.CLIENT);
         try { client.logout(); }
-        catch (IOException ex) { session.invalidate(); response.sendError(503, "Sign out could not be completed. Please try again later."); return; }
+        catch (IOException ex) { session.invalidate(); response.sendError(503, "Odjava nije izvršena. Pokušajte ponovo kasnije."); return; }
         session.invalidate();
         response.sendRedirect(request.getContextPath() + "/login");
     }

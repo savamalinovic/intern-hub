@@ -1,55 +1,54 @@
 <section class="workspace internship-workspace recommendations-workspace">
   <div class="workspace-heading">
-    <div><p class="eyebrow">FOR YOUR NEXT STEP</p><h1>Recommended for you.</h1><p>Explore up to five internships matched to your saved CV.</p></div>
-    <button class="secondary" type="button" (click)="refresh()" [disabled]="loading() || generating() || retrySeconds() > 0">Refresh recommendations</button>
+    <div><h1>Preporuke</h1></div>
+    <button class="secondary" type="button" (click)="refresh()" [disabled]="loading() || generating() || retrySeconds() > 0">Osvježi preporuke</button>
   </div>
-  <p class="recommendation-intro">These AI estimates compare your skills, experience and interests with internship information. Open the details to review each opportunity.</p>
 
-  <form class="catalog-search recommendation-search" [formGroup]="form" (ngSubmit)="search()" aria-label="Recommendation search">
-    <div class="search-field"><label for="recommendation-query">Search by title</label><input id="recommendation-query" type="search" formControlName="q" maxlength="100" placeholder="Internship title" [readOnly]="generating()" [attr.aria-invalid]="form.controls.q.invalid && form.controls.q.touched">
-      @if (form.controls.q.invalid && form.controls.q.touched) { <p class="field-error">Enter no more than 100 characters.</p> }
+  <form class="catalog-search recommendation-search" [formGroup]="form" (ngSubmit)="search()" aria-label="Pretraga preporuka">
+    <div class="search-field"><label for="recommendation-query">Pretraga po nazivu</label><input id="recommendation-query" type="search" formControlName="q" maxlength="100" placeholder="Naziv prakse" [readOnly]="generating()" [attr.aria-invalid]="form.controls.q.invalid && form.controls.q.touched">
+      @if (form.controls.q.invalid && form.controls.q.touched) { <p class="field-error">Unesite najviše 100 znakova.</p> }
     </div>
-    <div class="search-actions"><button type="submit" [disabled]="generating()">Search recommendations</button><button class="secondary" type="button" (click)="reset()" [disabled]="generating()">Reset</button></div>
+    <div class="search-actions"><button type="submit" [disabled]="generating()">Pretraži preporuke</button><button class="secondary" type="button" (click)="reset()" [disabled]="generating()">Poništi</button></div>
   </form>
 
   @if (loadError() || generationError()) {
     <div class="alert" role="alert"><p>{{ generationError() || loadError() }}</p>
-      @if (retrySeconds() > 0) { <p class="retry-copy" role="status">Try again in {{ retrySeconds() }} seconds.</p> }
-      <div class="recommendation-actions"><button class="secondary" type="button" (click)="refresh()" [disabled]="loading() || generating() || retrySeconds() > 0">Retry recommendations</button><a routerLink="/internships">Browse internships</a></div>
+      @if (retrySeconds() > 0) { <p class="retry-copy" role="status">Pokušajte ponovo za {{ retrySeconds() }} s.</p> }
+      <div class="recommendation-actions"><button class="secondary" type="button" (click)="refresh()" [disabled]="loading() || generating() || retrySeconds() > 0">Pokušaj ponovo</button><a routerLink="/internships">Pregled praksi</a></div>
     </div>
   }
   @if (notice()) { <p class="success-notice" role="status">{{ notice() }}</p> }
 
   <div [attr.aria-busy]="loading() || generating()">
-    @if (generating()) { <div class="recommendation-progress" role="status"><h2>Preparing your recommendations…</h2><p>We are comparing your saved CV with internship opportunities. This may take a little while.</p></div> }
-    @else if (loading()) { <p role="status" class="loading-copy">Loading recommendations…</p> }
+    @if (generating()) { <div class="recommendation-progress" role="status"><h2>Priprema preporuka…</h2><p>Sačekajte dok se CV uporedi s praksama.</p></div> }
+    @else if (loading()) { <p role="status" class="loading-copy">Učitavanje preporuka…</p> }
 
     @if (!generating() && result(); as page) {
       @switch (page.status) {
         @case ('READY') {
-          <div class="recommendation-summary"><p class="result-summary" role="status">{{ page.totalElements }} recommendation(s) found</p>@if (page.generatedAt) { <p class="recommendation-date">Prepared {{ page.generatedAt | date:'d MMM y, HH:mm' }}</p> }</div>
+          <div class="recommendation-summary"><p class="result-summary" role="status">Broj preporuka: {{ page.totalElements }}</p>@if (page.generatedAt) { <p class="recommendation-date">Pripremljeno {{ page.generatedAt | date:'d MMM y, HH:mm' }}</p> }</div>
           @if (page.items.length) {
             <div class="recommendation-grid">
               @for (item of page.items; track item.internshipId) {
-                <article class="recommendation-card" [attr.aria-label]="'Recommendation for ' + item.title">
-                  <div class="recommendation-card-heading"><p class="recommendation-company">{{ item.companyName }}</p><div class="recommendation-match"><strong>{{ item.score | percent:'1.0-0' }} match</strong><span>AI estimate</span></div></div>
+                <article class="recommendation-card" [attr.aria-label]="'Preporuka za ' + item.title">
+                  <div class="recommendation-card-heading"><p class="recommendation-company">{{ item.companyName }}</p><div class="recommendation-match"><strong>{{ item.score | percent:'1.0-0' }} podudaranja</strong><span>AI procjena</span></div></div>
                   <h2>{{ item.title }}</h2>
                   <p class="recommendation-explanation preserve">{{ item.explanation }}</p>
-                  <div class="technology-list">@for (technology of item.technologies; track technology) { <span class="technology">{{ technology }}</span> } @empty { <span class="recommendation-secondary">Technologies not specified</span> }</div>
-                  <dl class="recommendation-period"><div><dt>Starts</dt><dd>{{ item.startDate | date:'d MMM y' }}</dd></div><div><dt>Ends</dt><dd>{{ item.endDate | date:'d MMM y' }}</dd></div></dl>
-                  @if (item.applicationStatus) { <p><span class="application-status" [class.accepted]="item.applicationStatus === 'ACCEPTED'" [class.rejected]="item.applicationStatus === 'REJECTED'">{{ item.applicationStatus }}</span></p> }
-                  <div class="recommendation-card-links"><a [routerLink]="['/internships', item.internshipId]" [queryParams]="detailQuery()" [attr.aria-label]="'View internship details for ' + item.title">View internship details</a>@if (item.applicationId) { <a [routerLink]="['/applications', item.applicationId]">View my application</a> }</div>
+                  <div class="technology-list">@for (technology of item.technologies; track technology) { <span class="technology">{{ technology }}</span> } @empty { <span class="recommendation-secondary">Tehnologije nisu navedene</span> }</div>
+                  <dl class="recommendation-period"><div><dt>Početak</dt><dd>{{ item.startDate | date:'d MMM y' }}</dd></div><div><dt>Završetak</dt><dd>{{ item.endDate | date:'d MMM y' }}</dd></div></dl>
+                  @if (item.applicationStatus) { <p><span class="application-status" [class.accepted]="item.applicationStatus === 'ACCEPTED'" [class.rejected]="item.applicationStatus === 'REJECTED'">{{ statusLabel(item.applicationStatus) }}</span></p> }
+                  <div class="recommendation-card-links"><a [routerLink]="['/internships', item.internshipId]" [queryParams]="detailQuery()" [attr.aria-label]="'Detalji prakse ' + item.title">Detalji prakse</a>@if (item.applicationId) { <a [routerLink]="['/applications', item.applicationId]">Pregled prijave</a> }</div>
                 </article>
               }
             </div>
-          } @else { <div class="empty-state"><h2>No recommendations on this page.</h2><p>Try another title or reset the search to see your saved recommendations.</p></div> }
-          <nav class="catalog-pagination" aria-label="Recommendation pages"><button class="secondary" type="button" (click)="pageTo(page.page - 1)" [disabled]="page.page === 0 || loading()">Previous</button><span>Page {{ page.page + 1 }} of {{ page.totalPages || 1 }}</span><button class="secondary" type="button" (click)="pageTo(page.page + 1)" [disabled]="page.page + 1 >= page.totalPages || loading()">Next</button></nav>
+          } @else { <div class="empty-state"><h2>Nema preporuka na ovoj stranici.</h2><p>Promijenite ili poništite pretragu.</p></div> }
+          <nav class="catalog-pagination" aria-label="Stranice preporuka"><button class="secondary" type="button" (click)="pageTo(page.page - 1)" [disabled]="page.page === 0 || loading()">Prethodna</button><span>Stranica {{ page.page + 1 }} od {{ page.totalPages || 1 }}</span><button class="secondary" type="button" (click)="pageTo(page.page + 1)" [disabled]="page.page + 1 >= page.totalPages || loading()">Sljedeća</button></nav>
         }
-        @case ('CV_REQUIRED') { <div class="empty-state"><h2>Save your CV to get recommendations.</h2><p>Add your education, experience, skills and interests so opportunities can be compared with your profile.</p><a routerLink="/cv">Edit your CV</a></div> }
-        @case ('EMPTY') { <div class="empty-state"><h2>No available internships to recommend.</h2><p>Check the internship catalog again later for new opportunities.</p><a routerLink="/internships">Browse internships</a></div> }
-        @case ('NOT_CONFIGURED') { <div class="empty-state"><h2>Recommendations are unavailable.</h2><p>You can continue browsing internships and applying while this service is unavailable.</p><a routerLink="/internships">Browse internships</a></div> }
-        @case ('STALE') { @if (!generationError()) { <div class="empty-state"><h2>Your recommendations need an update.</h2><p>Your CV or internship information has changed. Refresh recommendations to compare the latest information.</p></div> } }
-        @case ('MISSING') { @if (!generationError()) { <div class="empty-state"><h2>No recommendations saved yet.</h2><p>Refresh recommendations to compare internship opportunities with your CV.</p></div> } }
+        @case ('CV_REQUIRED') { <div class="empty-state"><h2>Sačuvajte CV za preporuke.</h2><p>Unesite obrazovanje, iskustvo, vještine i interesovanja.</p><a routerLink="/cv">Uredi CV</a></div> }
+        @case ('EMPTY') { <div class="empty-state"><h2>Nema dostupnih praksi za preporuku.</h2><p>Provjerite dostupne prakse kasnije.</p><a routerLink="/internships">Pregled praksi</a></div> }
+        @case ('NOT_CONFIGURED') { <div class="empty-state"><h2>Preporuke nisu dostupne.</h2><p>Pregled praksi i prijavljivanje su i dalje dostupni.</p><a routerLink="/internships">Pregled praksi</a></div> }
+        @case ('STALE') { @if (!generationError()) { <div class="empty-state"><h2>Potrebno je osvježiti preporuke.</h2><p>CV ili podaci o praksama su promijenjeni. Osvježite preporuke.</p></div> } }
+        @case ('MISSING') { @if (!generationError()) { <div class="empty-state"><h2>Nema sačuvanih preporuka.</h2><p>Osvježite preporuke za poređenje CV-a i praksi.</p></div> } }
       }
     }
   </div>

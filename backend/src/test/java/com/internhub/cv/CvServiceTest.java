@@ -22,12 +22,12 @@ class CvServiceTest {
         assertThat(service.save(42, request(0)).revision()).isEqualTo(1);
         verify(repository).replaceSections(eq(9L), any());
         when(repository.exists(8)).thenReturn(true);
-        assertThatThrownBy(() -> service.save(42, request(0))).isInstanceOf(CvException.class).hasMessageContaining("changed");
+        assertThatThrownBy(() -> service.save(42, request(0))).isInstanceOf(CvException.class).hasMessageContaining("izmijenjena");
     }
     @Test
     void staleUpdateDoesNotReplaceAnySections() {
         when(repository.update(eq(8L), any())).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> service.save(42, request(3))).isInstanceOf(CvException.class).hasMessageContaining("changed");
+        assertThatThrownBy(() -> service.save(42, request(3))).isInstanceOf(CvException.class).hasMessageContaining("izmijenjena");
         verify(repository, never()).replaceSections(anyLong(), any());
     }
     @Test
@@ -48,9 +48,9 @@ class CvServiceTest {
         verify(repository, never()).photo(anyLong());
         when(repository.exists(8)).thenReturn(true);
         when(repository.setPhoto(8, 3, null)).thenReturn(false);
-        assertThatThrownBy(() -> service.deletePhoto(42, 3)).isInstanceOf(CvException.class).hasMessageContaining("changed");
+        assertThatThrownBy(() -> service.deletePhoto(42, 3)).isInstanceOf(CvException.class).hasMessageContaining("izmijenjena");
         when(repository.read(8)).thenReturn(Optional.of(cv(4)));
-        assertThatThrownBy(() -> service.uploadPhoto(42, 3, null)).isInstanceOf(CvException.class).hasMessageContaining("changed");
+        assertThatThrownBy(() -> service.uploadPhoto(42, 3, null)).isInstanceOf(CvException.class).hasMessageContaining("izmijenjena");
         verifyNoInteractions(photos);
     }
     @Test

@@ -7,6 +7,7 @@ import subprocess
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,10 +57,33 @@ for user,role in [('student.demo','STUDENT'),('faculty.demo','FACULTY'),('compan
     assert client.request('/api/auth/logout', {}, client.token())[0] == 204
     assert client.request('/api/auth/me')[0] == 401
 for user,role,password in [('student.demo','STUDENT','incorrect'),('missing','STUDENT','incorrect'),
-                           ('company.inactive','COMPANY','InternHub123!'),('faculty.demo','STUDENT','InternHub123!')]:
+                           ('faculty.demo','STUDENT','InternHub123!')]:
     client=Client()
     assert client.login(user,role,password)[0] == 401, (user,role)
     assert client.request('/api/auth/me')[0] == 401
+# An isolated inactive company tests account approval independently of seeded usernames.
+faculty=Client()
+assert faculty.login('faculty.demo','FACULTY')[0] == 200
+inactive_username='auth_inactive_'+uuid.uuid4().hex[:12]
+created=False
+try:
+    code,company=faculty.request('/api/faculty/companies', {
+        'username':inactive_username, 'password':'InternHub123!', 'name':'Inactive authentication fixture',
+        'email':inactive_username+'@example.test', 'active':False}, faculty.token())
+    assert code == 201, code
+    created=True
+    assert company['active'] is False
+    inactive=Client()
+    assert inactive.login(inactive_username,'COMPANY')[0] == 401
+    assert inactive.request('/api/auth/me')[0] == 401
+finally:
+    if created:
+        # Only this uniquely named fixture has been created; it has no advertisements/history.
+        subprocess.run(['docker','compose','exec','-T','database','psql','-U','internhub','-d','internhub',
+                        '-v','ON_ERROR_STOP=1','-c',
+                        "BEGIN; DELETE FROM companies WHERE account_id IN (SELECT id FROM user_accounts WHERE username='"+inactive_username+"'); DELETE FROM user_accounts WHERE username='"+inactive_username+"'; COMMIT;"],
+                       check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
+
 client=Client()
 assert client.login('company.demo','COMPANY')[0] == 200
 try:

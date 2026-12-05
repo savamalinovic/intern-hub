@@ -84,7 +84,7 @@ public class InternshipService {
     private int pageSize(int page, Integer requestedSize) {
         int size = requestedSize == null ? defaultPageSize : requestedSize;
         if (page < 0 || size < 1 || size > maxPageSize)
-            throw InternshipException.invalid("Page must be nonnegative and size must be between 1 and " + maxPageSize);
+            throw InternshipException.invalid("Broj stranice mora biti nenegativan, a broj stavki po stranici između 1 i " + maxPageSize);
         return size;
     }
     private Page page(List<Internship> items, int page, int size, long count) {

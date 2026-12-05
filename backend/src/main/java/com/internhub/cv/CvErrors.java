@@ -20,14 +20,14 @@ public class CvErrors {
     @ExceptionHandler(CvException.class)
     ResponseEntity<Map<String, String>> business(CvException exception) { return error(exception.status(), exception.getMessage()); }
     @ExceptionHandler(DataIntegrityViolationException.class)
-    ResponseEntity<Map<String, String>> conflict() { return error(HttpStatus.CONFLICT, "CV changed; reload it before saving"); }
+    ResponseEntity<Map<String, String>> conflict() { return error(HttpStatus.CONFLICT, "Biografija je izmijenjena. Učitajte je ponovo prije čuvanja"); }
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    ResponseEntity<Map<String, String>> tooLarge() { return error(HttpStatus.PAYLOAD_TOO_LARGE, "Photo exceeds the supported size"); }
+    ResponseEntity<Map<String, String>> tooLarge() { return error(HttpStatus.PAYLOAD_TOO_LARGE, "Fotografija je veća od dozvoljene veličine"); }
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
             MissingServletRequestParameterException.class, MissingServletRequestPartException.class, MultipartException.class})
-    ResponseEntity<Map<String, String>> invalid() { return error(HttpStatus.BAD_REQUEST, "Invalid CV request"); }
+    ResponseEntity<Map<String, String>> invalid() { return error(HttpStatus.BAD_REQUEST, "Neispravan zahtjev za biografiju"); }
     @ExceptionHandler(DataAccessException.class)
-    ResponseEntity<Map<String, String>> unavailable() { return error(HttpStatus.SERVICE_UNAVAILABLE, "CVs are temporarily unavailable"); }
+    ResponseEntity<Map<String, String>> unavailable() { return error(HttpStatus.SERVICE_UNAVAILABLE, "Biografije trenutno nisu dostupne"); }
     private ResponseEntity<Map<String, String>> error(HttpStatus status, String message) {
         return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).header("Cache-Control", "no-store")
                 .header("X-Content-Type-Options", "nosniff").body(Map.of("error", message));

@@ -1,6 +1,6 @@
 # Project map
 
-## Foundation directories
+## Directories and documentation
 
 - `backend/` — Spring Boot REST backend and database integration.
 - `student-web/` — Angular student portal.
@@ -8,11 +8,15 @@
 - `company-web/` — Servlet/JSP company portal.
 - `config/` — local service configuration and deployment support.
 - `scripts/` — project utility scripts.
-- `docs/requirements.md` — assignment requirements and proposed business rules.
+- `docs/requirements.md` — assignment requirements and implemented workflow choices.
 - `docs/architecture.md` — component boundaries and data-model overview.
 - `docs/plan.md` — milestones, status and open decisions.
+- `docs/local-demonstration.md` — clean setup, role walkthroughs, provider configuration and verification.
+- `docs/recommendation-evaluation.md` — synthetic CV comparisons, scoring criteria and live-model results.
+- `docs/requirements-coverage.md` — requirements mapped to implementation and verification entry points.
+- `scripts/verify-release.py` — sequential API/database regression runner, with optional portal browser checks.
 
-## Planned capabilities
+## Implemented capabilities
 
 Authentication, account management, advertisements/RSS, CV/PDF, internship applications, practice tracking and recommendations have corresponding implementation sections below. Consult the milestone plan for current implementation, verification and review status.
 
@@ -63,7 +67,7 @@ Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `sr
 - `FacultyErrors.java` and `FacultyException.java` provide public validation/conflict/not-found errors without exposing database internals.
 - Faculty `ManagementServlet.java` handles administration forms and tables. `BackendAuthClient.java` provides session-scoped JSON and multipart REST requests.
 - Faculty `form.jsp`, `list.jsp`, `import.jsp`, `error.jsp` and `header.jspf` provide escaped, consistent administration views.
-- `docs/examples/students.csv` demonstrates the import format. `scripts/verify-faculty-management.py` and `scripts/verify-faculty-browser.mjs` exercise API/database and browser workflows using temporary records.
+- `docs/examples/students-import.csv` provides three unseeded accounts for CSV import; `students.csv` lists already seeded students. `scripts/verify-faculty-management.py` and `scripts/verify-faculty-browser.mjs` exercise API/database and browser workflows using temporary records.
 
 ## Internship management and RSS files
 
@@ -85,7 +89,7 @@ Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `sr
 - `db/migration/V3__extend_cv_profiles.sql` backfills CV identity fields and adds education/training classification.
 - `resources/fonts/` contains the DejaVu font files and their redistribution license.
 - Angular `cv.component.ts` / `cv.component.html` implement dynamic reactive forms, saved preview, text search, photo changes and PDF download.
-- Company `CandidateServlet.java`, `candidates.jsp` and `candidate-cv.jsp` provide the applicant entry point, escaped CV display and authorized binary proxies. Milestone 6 adds pending-application decisions to the same controller/list.
+- Company `CandidateServlet.java`, `candidates.jsp` and `candidate-cv.jsp` provide the applicant entry point, escaped CV display, authorized binary proxies and pending-application decisions.
 - `scripts/verify-cv.py` and `scripts/verify-cv-browser.mjs` exercise API/PDF and browser workflows using temporary fixture records.
 
 ## Catalog and application files
@@ -104,6 +108,7 @@ Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `sr
 - `TrackingController.java` exposes the three role-specific tracking APIs. `TrackingException.java`, `TrackingErrors.java` and `TrackingResponses.java` provide safe private responses. `TrackingServiceTest.java` and `TrackingHttpTest.java` cover business and HTTP/security boundaries.
 - `backend/.../auth/PasswordChangeService.java` checks the current password and changes the hash/version atomically. `CompanyPasswordController.java` exposes the CSRF-protected change and ends the current session. `AccountPrincipal.java`, `AuthenticationService.java`, `AccountRepository.java` and `AccountStatusFilter.java` carry and validate private credential versions. Password service/HTTP tests cover validation, redaction, role/CSRF checks and session revocation.
 - `db/migration/V5__extend_practice_tracking.sql` preserves existing data while adding credential/record revisions and the persistent diary counter.
+- `db/devdata/V7__complete_demo_tracking.sql` supplies labeled synthetic weekly entries and independent evaluations for the accepted demo placement without replacing existing records.
 - Angular `practice.models.ts`, `practice-list.component.ts` / `.html` and `practice-detail.component.ts` / `.html` implement accepted placements, searchable paginated diary forms, draft-preserving conflicts and separate feedback panels.
 - Both JSP portals add `PracticeServlet.java`, `practice-list.jsp` and `practice-detail.jsp` for diary review and their own evaluation forms. Company `PasswordServlet.java`, `password.jsp` and `assets/password.js` implement password confirmation, bounded input and a fresh sign-in after success.
 - `scripts/verify-tracking.py` exercises actual PostgreSQL persistence, competing changes, delete/recreate protection, access rules and credential revocation. `scripts/verify-tracking-browser.mjs` exercises actual forms and mobile layouts across all three portals.
@@ -117,3 +122,18 @@ Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `sr
 - `db/migration/V6__index_recommendation_cache.sql` adds unique cache identity over the existing recommendation tables.
 - Angular `recommendation.models.ts` and `recommendations.component.ts` / `.html` implement automatic generation, ranked cards, search/pagination, quota countdowns and retry states. Internship details preserve the return link to recommendations.
 - Recommendation service/snapshot/HTTP tests and `ai/ProviderAiScorerTest.java` cover business/security and fixture-provider behavior. `scripts/recommendation_test_support.py`, `verify-recommendations.py` and `verify-recommendations-browser.mjs` provide explicit local fixture integration checks. A real provider check is a separate acceptance requirement.
+
+
+## Serbian interface files
+
+- `student-web/src/app/ui-labels.ts` maps wire application statuses to Serbian labels; `main.ts` registers the Serbian Latin date locale.
+- Each JSP portal adds `PortalDisplay.java` and `WEB-INF/display.tld` for display-only date formatting, `assets/validation.js` for Serbian native validation and `views/http-error.jsp` for safe HTTP error pages.
+- `db/devdata/V8__localize_demo_content.sql` localizes unchanged demonstration text while retaining user edits and revisions.
+- `docs/interface-changes.md` lists the approved copy, layout and localization changes.
+
+
+## Expanded demo scenario
+
+- `backend/src/main/java/db/devdata/V9__expand_demo_scenario.java` loads development-only company, internship, student, CV/photo and application fixtures.
+- `backend/src/main/resources/demo/scenario.json` defines the four companies and twelve student profiles; `demo/photos/` holds the generated abstract avatars.
+- `docs/demo-data.md` describes account credentials, photo mapping and the distinction between import-ready and preloaded CSV rows.

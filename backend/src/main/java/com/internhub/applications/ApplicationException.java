@@ -7,7 +7,7 @@ public class ApplicationException extends RuntimeException {
     private ApplicationException(HttpStatus status, String message) { super(message); this.status = status; }
     public HttpStatus status() { return status; }
     public static ApplicationException invalid(String message) { return new ApplicationException(HttpStatus.BAD_REQUEST, message); }
-    public static ApplicationException missing() { return new ApplicationException(HttpStatus.NOT_FOUND, "Internship or application was not found"); }
-    public static ApplicationException duplicate() { return new ApplicationException(HttpStatus.CONFLICT, "You have already applied to this internship"); }
-    public static ApplicationException decided() { return new ApplicationException(HttpStatus.CONFLICT, "This application has already been decided; reload the applicants"); }
+    public static ApplicationException missing() { return new ApplicationException(HttpStatus.NOT_FOUND, "Praksa ili prijava nisu pronađene"); }
+    public static ApplicationException duplicate() { return new ApplicationException(HttpStatus.CONFLICT, "Već ste se prijavili na ovu praksu"); }
+    public static ApplicationException decided() { return new ApplicationException(HttpStatus.CONFLICT, "O ovoj prijavi je već odlučeno. Učitajte spisak prijavljenih ponovo"); }
 }

@@ -8,37 +8,37 @@ final class InternshipValidation {
     private InternshipValidation() {}
 
     static WriteRequest validate(WriteRequest request, boolean updating, int maxTechnologies) {
-        if (request == null) throw InternshipException.invalid("Internship details are required");
-        String title = text(request.title(), "Title", 200, true);
-        String description = text(request.description(), "Description", 10000, true);
-        String requirements = text(request.requirements(), "Requirements", 10000, false);
+        if (request == null) throw InternshipException.invalid("Unesite podatke o praksi");
+        String title = text(request.title(), "Naziv", 200, true);
+        String description = text(request.description(), "Opis", 10000, true);
+        String requirements = text(request.requirements(), "Uslovi", 10000, false);
         if (request.startDate() == null || request.endDate() == null || request.endDate().isBefore(request.startDate()))
-            throw InternshipException.invalid("Start and end dates are required and end date must not precede start date");
+            throw InternshipException.invalid("Unesite datume početka i završetka. Završetak ne smije biti prije početka");
         if (request.startDate().getYear() < 1 || request.startDate().getYear() > 9999
                 || request.endDate().getYear() < 1 || request.endDate().getYear() > 9999)
-            throw InternshipException.invalid("Dates must use years between 0001 and 9999");
-        if (request.status() == null) throw InternshipException.invalid("Status is required");
+            throw InternshipException.invalid("Godina mora biti između 0001. i 9999");
+        if (request.status() == null) throw InternshipException.invalid("Izaberite status");
         if (updating && (request.revision() == null || request.revision() < 1))
-            throw InternshipException.invalid("A positive revision is required");
+            throw InternshipException.invalid("Potrebna je pozitivna revizija zapisa");
         if (request.technologies() == null || request.technologies().isEmpty() || request.technologies().size() > maxTechnologies)
-            throw InternshipException.invalid("Provide between 1 and " + maxTechnologies + " technologies");
+            throw InternshipException.invalid("Unesite između 1 i " + maxTechnologies + " tehnologija");
         var names = new LinkedHashSet<String>();
-        for (String name : request.technologies()) names.add(text(name, "Technology", 100, true));
+        for (String name : request.technologies()) names.add(text(name, "Tehnologija", 100, true));
         return new WriteRequest(title, description, requirements, request.startDate(), request.endDate(),
                 request.status(), List.copyOf(names), request.revision());
     }
 
     private static String text(String value, String field, int maxLength, boolean required) {
         if (value == null) {
-            if (required) throw InternshipException.invalid(field + " is required");
+            if (required) throw InternshipException.invalid(field + ": obavezan unos");
             return "";
         }
         // Validate before trimming so forbidden controls cannot disappear during normalization.
         validXml(value);
         value = value.strip();
-        if (required && value.isBlank()) throw InternshipException.invalid(field + " is required");
+        if (required && value.isBlank()) throw InternshipException.invalid(field + ": obavezan unos");
         if (value.codePointCount(0, value.length()) > maxLength)
-            throw InternshipException.invalid(field + " must contain at most " + maxLength + " characters");
+            throw InternshipException.invalid(field + ": najviše " + maxLength + " znakova");
         return value;
     }
 
@@ -49,7 +49,7 @@ final class InternshipValidation {
                     || codePoint >= 0x20 && codePoint <= 0xD7FF
                     || codePoint >= 0xE000 && codePoint <= 0xFFFD
                     || codePoint >= 0x10000 && codePoint <= 0x10FFFF))
-                throw InternshipException.invalid("Text contains unsupported characters");
+                throw InternshipException.invalid("Tekst sadrži nedozvoljene znakove");
             offset += Character.charCount(codePoint);
         }
     }

@@ -1,6 +1,6 @@
 # Milestone plan
 
-Milestones 1 through 7 were reviewed and merged. Milestone 8 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
+Milestones 1 through 8 were reviewed and merged. Milestone 9 is implemented and verified, awaiting review. The user approved a follow-up interface simplification and Serbian localization on 2026-11-27.
 
 | # | Milestone | Status | Scope and review evidence |
 |---|---|---|---|
@@ -11,16 +11,20 @@ Milestones 1 through 7 were reviewed and merged. Milestone 8 is implemented and 
 | 5 | CV and PDF | COMPLETE | Student Europass CV and photo, company CV viewing and PDF download. |
 | 6 | Applications | COMPLETE | Student search, filters, application and complete history; company applicant decisions. |
 | 7 | Practice tracking | COMPLETE | Weekly diaries, company feedback, faculty grades and company password changes. |
-| 8 | Recommendations | AWAITING_REVIEW | Configurable free AI integration, scoring, ranking and student recommendation cards. |
-| 9 | Final validation and submission | PLANNED | End-to-end validation, test data, data model and submission readiness. |
+| 8 | Recommendations | COMPLETE | Configurable free AI integration, scoring, ranking and student recommendation cards. |
+| 9 | Final validation and submission | AWAITING_REVIEW | End-to-end validation, test data, data model and submission readiness. |
+| 10 | Plain Serbian interface | AWAITING_REVIEW | Remove welcome/promotional decoration; localize all portal text, validation, PDF/RSS, AI explanations and demo content to Serbian Latin Ijekavian. |
+| 11 | Expanded demo scenario | AWAITING_REVIEW | Remove remaining wordmarks; four companies with six internships each, twelve student CVs/photos, CSV fixtures and zero to three applications per internship. |
+| 12 | Interface readability refinement | AWAITING_REVIEW | Moderate blue-gray styling, clearer forms/tables/navigation and responsive review across all three portals. |
+| 13 | Recommendation demo and documentation | AWAITING_REVIEW | Readable project overview, key-free recommendation demo and small live ranking evaluation. |
 
-## Decisions to confirm
+## Implementation decisions
 
 Application workflow uses the existing unique student/internship constraint and PENDING/ACCEPTED/REJECTED statuses, with final company decisions. Diaries use accepted applications and Monday-starting weeks that overlap the practice dates; the default configurable grade scale is 1–10. These workflow choices are documented in requirements and architecture. Groq access and usable quota were verified with the locally supplied key on 2026-11-24. Model availability and account limits remain configurable; a Gemini consumer subscription does not establish API quota.
 
 ## Open issue
 
-Milestone 8 is ready for review: real Groq inference, persistence, cache reuse and mobile cards passed. The key remains only in ignored local configuration. Physical-device and HTTPS deployment checks remain for final validation.
+Milestone 9 is ready for review. Physical-device and HTTPS deployment checks remain documented manual checks; no such deployment was performed. Source submission and local demonstration are verified.
 
 ## Dependencies and completion criteria
 
@@ -119,4 +123,63 @@ Next step after review: milestone 8, a verified free AI API, validated compatibi
 - Visual review of the first real response found that skills with empty descriptions were incorrectly treated as missing. The system prompt now explicitly treats every listed skill as asserted evidence; prompt version 2 invalidates older caches. All 33 recommendation/provider tests and backend packaging passed after this change. A fresh real response correctly recognized Java, SQL and TypeScript, and final Chromium checks passed actual cards at 390-by-844. AI scores remain estimates, not guaranteed factual assessments.
 - The actual Groq demonstration results are retained for trying the portal. The key is excluded from Git and was never printed. Real mobile-device and HTTPS checks remain pending.
 
-Next step after review: milestone 9, final end-to-end validation, test data and submission readiness. Milestone 9 has not started.
+Milestone 9 was approved after the recommendation pull request was merged.
+
+
+## Final validation and submission verification — 2026-11-24
+
+- All four application builds passed. Maven verification passed 130 backend tests with zero errors/failures/skips, and the Angular production build passed after `npm ci`.
+- `verify-release.py --browser` passed all 15 sequential checks: nine live API/database/isolated-provider/startup checks and six Chromium workflows covering authentication, faculty administration/CSV, advertisements/RSS, CV/photo/PDF, applications and diaries/evaluations/passwords. Temporary records were removed. Narrow-screen screenshots from the three portals were inspected.
+- The separate recommendation browser fixture passed automatic generation, cards, search/pagination/navigation, cache reuse, quota countdown/retry and malformed-response recovery. Regression checks used disabled AI or explicit local model fixtures and did not consume external-provider quota. The previous real Groq acceptance remains recorded above; no new live provider call was needed for this milestone.
+- Development-only migration V7 adds two labeled synthetic diary weeks and independent company/faculty feedback/grades for the accepted demo placement. Existing student work and evaluations are preserved. The seeded diary and both evaluations also rendered successfully in all three portals at 390-by-844 without page overflow or runtime errors. Empty-schema checks passed development V1–V7, seed preservation on a used fixture and non-development schema-only V1/V3–V6 without demonstration accounts/data or custom database routines/triggers.
+- A source ZIP exported 226 committed files, excluding local properties, workflow instructions, Git metadata, dependencies and generated output. Archive contents and executable script modes were checked, along with absence of actual Groq/Gemini key formats and unwanted attribution. The exporter writes a SHA-256 companion file and does not overwrite existing output.
+- The archive was extracted outside the working repository. `mvn clean verify` passed all modules and 130 tests; independent `npm ci` and Angular production build passed. The extracted backend also passed development/schema-only startup checks against isolated empty PostgreSQL schemas. Existing dependency caches and local database infrastructure were reused. Docker installed through Snap could not see the initial `/tmp` extraction; moving it under the home directory resolved that environment restriction, now documented. The failed probe schema was removed.
+- Updated README, architecture and project map describe implemented behavior. The submission guide includes startup, role demonstrations, packaging and troubleshooting; the requirements matrix maps the assignment and clarifications to code/checks. Versioned SQL and the relationship diagram provide the data model, and dev migrations provide test data.
+- Physical-device and HTTPS deployment checks remain unperformed. Local Chromium at 390-by-844 verifies responsive behavior rather than a physical phone. Sessions remain in memory; AI generation coordination targets one backend process. These limits and demo-date expiry are documented for submission.
+
+Review milestone 9 before final handoff. A presentation/localization follow-up was subsequently approved on 2026-11-27.
+
+
+## Plain Serbian interface verification — 2026-11-27
+
+- Implemented the approved follow-up: compact white/gray layouts, ordinary headings/links, retained login boxes and removal of welcome/promotional text and decorative elements. Application-controlled text uses Serbian Latin in the Ijekavian dialect. The detailed change list is in `docs/interface-changes.md`.
+- Localized all three portals, validation/error/success text, displayed role/status/type labels, dates, PDF section/page labels and RSS metadata. Protocol fields, enum values, identifiers and account names remain unchanged. Custom Serbian photo/CSV pickers and native-validation messages avoid English browser-control captions; JSP error pages use safe Serbian text.
+- Backend Maven verification passed all 130 tests with no failures/errors/skips; Angular production build and both JSP WAR packages passed. Runtime visual review caught and corrected UTF-8 decoding in shared JSP header fragments; the WARs were rebuilt and rendered headers checked again.
+- All nine API/database/fixture/startup checks and six browser workflows passed. The separate recommendation browser fixture also passed cards, search/pagination/navigation, cache reuse, quota countdown/retry and invalid-response handling. Existing browser assertions were adapted to translated controls, duplicate navigation links and count labels without removing the underlying workflow checks. Test-only Python/Playwright packages were reinstalled outside the repository after temporary directories had been cleared; interrupted checks were resumed.
+- Development-only V8 translates unchanged demo content and increments affected revisions. Empty-schema development V1–V8 and schema-only production V1/V3–V6 startup passed. Localization checks verified translated records, preserved user edits and repeat-run stability. Existing independently created advertisements are retained.
+- Live Groq acceptance with prompt version 3 returned complete results for all four current advertisements and displayed Serbian Latin explanations; reload reused the stored run without another POST. One explanation used the Ekavian word `uvek`. The user explicitly accepted Ekavian wording for Groq output, so no additional inference or normalization is required. Application-controlled copy remains Ijekavian. A stricter prompt experiment was discarded; the final prompt version remains 3.
+- Mobile screenshots at 390-by-844 and a 1366-by-800 student view were reviewed; login boxes, plain pages, localized fields/cards and UTF-8 text rendered correctly. Real-device and HTTPS deployment testing remain unperformed.
+- Changes are prepared locally on `feature/serbian-interface`. No new source ZIP is prepared, following the user's explicit instruction. No push or publication is included in this follow-up.
+
+Review the interface follow-up before further changes.
+
+
+## Expanded demo scenario verification — 2026-11-27
+
+- Removed the remaining visible application wordmarks from all three portals, including login/error headers and the student footer. Plain portal labels/navigation remain; browser document titles retain the application name.
+- Development-only Java migration V9 loads four active companies with six advertisements each, twelve structured student CVs and two demonstration JPEGs. Six profiles use each image. The public demo bundles generated abstract avatars. Existing edited records, advertisements, applications, diaries/evaluations and photographs are preserved. River Labs retains its identifiers under the active `company.river` account; negative authentication checks now create a genuinely inactive temporary company.
+- The populated working database contains 4 companies, 24 advertisements, 12 students, 17 accounts, 37 applications and 12 photographs. Applicant counts are 0 on five advertisements, 1 on seven, 2 on six and 3 on six. Status totals are 13 pending, 12 accepted and 12 rejected. The extra retained application comes from existing user history rather than a deleted/replaced fixture.
+- `docs/examples/students.csv` lists eleven new preloaded students; the existing Ana account makes twelve. The separate `students-import.csv` contains three additional unseeded accounts. Its exact UTF-8 bytes were imported through the faculty API, all three accounts signed in successfully and the test-created rows were removed through the API. A copy is ready in the user's Windows Downloads directory.
+- Maven verification passed all 130 tests and all Java modules. Angular production build and both WAR packages passed. V9 applied successfully to the existing database. Isolated empty-schema development V1–V9 startup reproduced four companies/24 advertisements/12 CVs/photos and 0–3 applicant counts; schema-only non-development startup remained free of demo data and custom database routines/triggers. Existing localization/tracking preservation probes passed.
+- All sixteen release checks passed: ten API/database/scenario/provider/startup checks and six browser workflows. The faculty browser check was adapted to traverse pagination when new students appear beyond the first ten rows; its original CRUD, history protection and CSV assertions remain. Live scenario checks verified every student's exact photo assignment, private company CV/photo/PDF access and rejection of foreign-company requests. Temporary verification records and probe schemas were cleaned up.
+- Actual narrow-screen review covers both provided profile pictures, the four-company list, six advertisements, a three-applicant list, authorized company photo viewing and the prepared CSV control. Logo absence and UTF-8 display are checked. AI regression uses the explicit local model fixture; no external inference or paid service was needed for this data follow-up.
+- Changes are prepared locally on `feature/demo-catalog`. No push, publication or ZIP preparation is included. Existing persistent data remains available for the demonstration.
+
+Review the expanded scenario before further changes.
+
+
+## Interface readability refinement — 2026-11-27
+
+- Approved moderate visual refinement across all three portals: muted blue-gray palette, white surfaces, modest rounded borders/shadows, clearer labels/fields, primary/secondary/destructive button distinction, table stripes/hover and unbroken column headings. Login boxes and ordinary-sized headings remain; logos, welcome copy and promotional introductions are not reintroduced.
+- Home links use compact utility tiles. Angular navigation now highlights the active route with `aria-current`; CV edit and preview links remain distinct. Forms, tables, CV previews, diaries and recommendation cards share the updated spacing and colors. All interface text remains Serbian Latin Ijekavian.
+- Angular production build and both JSP WAR builds passed. Chromium authentication checks passed all three portals, including invalid credentials, reload/logout, guest redirects and 390-by-844 layouts. Read-only visual checks passed login/home pages at 1366-by-900 and 390-by-844, plus catalog, CV/photo, faculty tables/forms and company tables/forms. Active navigation and absence of page overflow, broken UTF-8 and browser runtime errors were checked. Screenshots were inspected; column headings were kept on one line for readability.
+- Changes are confined to presentation and Angular active-navigation directives; backend behavior and stored data were not changed. Existing running local services were reused and the rebuilt WARs applied to Tomcat. No external AI requests, publication or ZIP preparation were required. Physical-device and HTTPS checks remain outside this local review.
+- Prepared locally on `feature/interface-polish`; review before further changes.
+
+## Recommendation demo and documentation verification — 2026-12-04
+
+- `mvn verify` passed all 130 tests and built both JSP WARs. `npm ci` and the Angular production build passed. npm reported 12 advisories in the full dependency tree and zero in its production-only audit.
+- PostgreSQL and the simulated provider passed full-catalog batching, ranking, cache reuse, source invalidation and atomic failure handling. Chromium passed the recommendation workflow at a mobile viewport and authentication across all three portals. The separate scripted demo produced five cards in two pages, with the Angular listing at 96% and six local provider batches on initial generation. Reload reused the saved run. The README screenshot comes from this local demo.
+- Fresh development and non-development migrations passed. The foundation check expected 17 accounts and found 20 in the existing database. Its checks passed when the same backend, portals and SQL assertions were scoped to the isolated seeded schema.
+- Live Groq with `openai/gpt-oss-20b` scored the same full catalog of 24 synthetic ads for each of six synthetic CVs. Every run completed and was reused on a repeated generation request. Five predefined comparisons passed and one tied. [Scenarios and results](recommendation-evaluation.md)
+- The deliverable consists of documentation, a screenshot and a scripted mode in the existing local provider fixture. No application code or dependencies changed.

@@ -1,3 +1,6 @@
+import { registerLocaleData } from '@angular/common';
+import localeSrLatn from '@angular/common/locales/sr-Latn';
+import { LOCALE_ID } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -12,7 +15,9 @@ import { PracticeListComponent } from './app/practice-list.component';
 import { PracticeDetailComponent } from './app/practice-detail.component';
 import { RecommendationsComponent } from './app/recommendations.component';
 
-bootstrapApplication(AppComponent, { providers: [provideHttpClient(), provideRouter([
+registerLocaleData(localeSrLatn);
+
+bootstrapApplication(AppComponent, { providers: [{ provide: LOCALE_ID, useValue: 'sr-Latn' }, provideHttpClient(), provideRouter([
   { path: 'login', component: LoginComponent },
   { path: 'cv', component: CvComponent, canActivate: [authGuard] },
   { path: 'cv/preview', component: CvComponent, canActivate: [authGuard] },

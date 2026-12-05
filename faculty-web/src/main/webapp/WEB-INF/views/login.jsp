@@ -1,8 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in | InternHub</title><link rel="stylesheet" href="<c:url value='/assets/styles.css'/>"></head>
-<body><header class="site-header"><div class="header-inner"><span class="brand"><span class="brand-mark">I</span> InternHub</span><span class="portal-label">Faculty portal</span></div></header>
-<main><section class="card"><h1>Sign in to the Faculty portal</h1><c:if test="${not empty error}"><p role="alert"><c:out value="${error}"/></p></c:if>
+<!doctype html><html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Prijava | InternHub</title><link rel="stylesheet" href="<c:url value='/assets/styles.css'/>"><script defer src="<c:url value='/assets/validation.js'/>"></script></head>
+<body><header class="site-header"><div class="header-inner"><span class="portal-label">Portal fakulteta</span></div></header>
+<main><section class="card login-card"><h1>Prijava</h1><c:if test="${not empty error}"><p role="alert"><c:out value="${error}"/></p></c:if>
 <form method="post" action="<c:url value='/login'/>"><input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
-<p><label for="username">Username</label><br><input id="username" name="username" value="<c:out value='${username}'/>" maxlength="100" required autocomplete="username"></p>
-<p><label for="password">Password</label><br><input id="password" name="password" type="password" maxlength="72" required autocomplete="current-password"></p><button type="submit">Sign in</button></form></section></main></body></html>
+<p><label for="username">Korisničko ime</label><br><input id="username" name="username" value="<c:out value='${username}'/>" maxlength="100" required autocomplete="username"></p>
+<p><label for="password">Lozinka</label><br><input id="password" name="password" type="password" maxlength="72" required autocomplete="current-password"></p><button type="submit">Prijava</button></form></section></main></body></html>

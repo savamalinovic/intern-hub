@@ -19,15 +19,15 @@ public class RecommendationErrors {
     }
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<Map<String, String>> conflict() {
-        return error(HttpStatus.CONFLICT, "SOURCE_CHANGED", "Your CV or the internship catalog changed. Try again.", 0);
+        return error(HttpStatus.CONFLICT, "SOURCE_CHANGED", "Biografija ili oglasi za praksu su izmijenjeni. Pokušajte ponovo.", 0);
     }
     @ExceptionHandler({MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class})
     ResponseEntity<Map<String, String>> invalid() {
-        return error(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Invalid recommendation request.", 0);
+        return error(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Neispravan zahtjev za preporuke.", 0);
     }
     @ExceptionHandler(DataAccessException.class)
     ResponseEntity<Map<String, String>> unavailable() {
-        return error(HttpStatus.SERVICE_UNAVAILABLE, "RECOMMENDATIONS_UNAVAILABLE", "Recommendations are temporarily unavailable. Try again.", 0);
+        return error(HttpStatus.SERVICE_UNAVAILABLE, "RECOMMENDATIONS_UNAVAILABLE", "Preporuke trenutno nisu dostupne. Pokušajte ponovo.", 0);
     }
     private ResponseEntity<Map<String, String>> error(HttpStatus status, String code, String message, int retryAfter) {
         var response = ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).header("Cache-Control", "no-store")

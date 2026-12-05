@@ -28,7 +28,7 @@ final class AiProtocol {
             Every name in the SKILLS section is an explicitly asserted skill, even when its description is empty.
             Check all listed skills before claiming that a skill is missing. Do not confuse missing descriptions with
             missing skills. Explain matches and gaps using facts actually present in the CV and advertisement.
-            Return only JSON matching the supplied schema. Give a short English explanation of at most 600 characters
+            Return only JSON matching the supplied schema. Give a short Serbian Latin explanation in the Ijekavian dialect of at most 600 characters
             for every score, referring to supplied skills, interests, education or experience. Prefer a single line.
             """;
 
@@ -51,7 +51,7 @@ final class AiProtocol {
                 prepared = batch(settings, cv, candidate);
             }
             if (oversized(settings, prepared))
-                throw new RecommendationException(HttpStatus.PAYLOAD_TOO_LARGE, "AI_INPUT_TOO_LARGE", "CV or internship text exceeds the selected AI request limit");
+                throw new RecommendationException(HttpStatus.PAYLOAD_TOO_LARGE, "AI_INPUT_TOO_LARGE", "Tekst biografije ili prakse prelazi ograničenje izabranog AI servisa");
             current = candidate;
         }
         if (!current.isEmpty()) result.add(batch(settings, cv, current));
@@ -91,7 +91,7 @@ final class AiProtocol {
     private static Map<String, Object> schema(List<Long> ids) {
         var properties = Map.of("internshipId", Map.of("type", "integer", "enum", ids),
                 "score", Map.of("type", "number", "minimum", 0, "maximum", 1),
-                "explanation", Map.of("type", "string", "description", "Nonblank English explanation, at most 600 characters"));
+                "explanation", Map.of("type", "string", "description", "Nonblank Serbian Latin explanation in the Ijekavian dialect, at most 600 characters"));
         var item = Map.of("type", "object", "properties", properties,
                 "required", List.of("internshipId", "score", "explanation"), "additionalProperties", false);
         return Map.of("type", "object", "properties", Map.of("items", Map.of("type", "array", "items", item)),
@@ -138,10 +138,10 @@ final class AiProtocol {
         catch (RuntimeException exception) { throw invalidResponse(); }
     }
     static RecommendationException invalidResponse() {
-        return new RecommendationException(HttpStatus.BAD_GATEWAY, "AI_INVALID_RESPONSE", "The AI service returned an invalid recommendation response");
+        return new RecommendationException(HttpStatus.BAD_GATEWAY, "AI_INVALID_RESPONSE", "AI servis je vratio neispravan odgovor za preporuke");
     }
     private static RecommendationException inputInvalid() {
-        return new RecommendationException(HttpStatus.BAD_REQUEST, "AI_INPUT_INVALID", "Recommendation input is invalid");
+        return new RecommendationException(HttpStatus.BAD_REQUEST, "AI_INPUT_INVALID", "Podaci za izradu preporuka nisu ispravni");
     }
     record Batch(String body, List<Long> ids) {
         @Override public String toString() { return "Batch[content=redacted]"; }

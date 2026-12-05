@@ -30,9 +30,9 @@ public class CompanyPasswordController {
         return error(exception.status(), exception.getMessage());
     }
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, String>> malformed() { return error(HttpStatus.BAD_REQUEST, "Invalid password request"); }
+    public ResponseEntity<Map<String, String>> malformed() { return error(HttpStatus.BAD_REQUEST, "Neispravan zahtjev za promjenu lozinke"); }
     @ExceptionHandler(DataAccessException.class)
-    public ResponseEntity<Map<String, String>> unavailable() { return error(HttpStatus.SERVICE_UNAVAILABLE, "Password changes are temporarily unavailable"); }
+    public ResponseEntity<Map<String, String>> unavailable() { return error(HttpStatus.SERVICE_UNAVAILABLE, "Promjena lozinke trenutno nije dostupna"); }
     private static void invalidate(HttpServletRequest request) {
         var session = request.getSession(false);
         if (session != null) session.invalidate();

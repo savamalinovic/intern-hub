@@ -16,10 +16,10 @@ public class InternshipErrors {
     @ExceptionHandler(InternshipException.class)
     ResponseEntity<Map<String, String>> business(InternshipException exception) { return error(exception.status(), exception.getMessage()); }
     @ExceptionHandler(DataIntegrityViolationException.class)
-    ResponseEntity<Map<String, String>> conflict() { return error(HttpStatus.CONFLICT, "Internship conflicts with retained history; close or archive it instead of deleting it"); }
+    ResponseEntity<Map<String, String>> conflict() { return error(HttpStatus.CONFLICT, "Praksa ima sačuvanu istoriju. Možete je zatvoriti ili arhivirati"); }
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
-    ResponseEntity<Map<String, String>> invalid() { return error(HttpStatus.BAD_REQUEST, "Invalid internship request"); }
+    ResponseEntity<Map<String, String>> invalid() { return error(HttpStatus.BAD_REQUEST, "Neispravan zahtjev za praksu"); }
     @ExceptionHandler({DataAccessException.class, RssWriter.FeedException.class})
-    ResponseEntity<Map<String, String>> unavailable() { return error(HttpStatus.SERVICE_UNAVAILABLE, "Internships are temporarily unavailable"); }
+    ResponseEntity<Map<String, String>> unavailable() { return error(HttpStatus.SERVICE_UNAVAILABLE, "Prakse trenutno nisu dostupne"); }
     private ResponseEntity<Map<String, String>> error(HttpStatus status, String message) { return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(Map.of("error", message)); }
 }

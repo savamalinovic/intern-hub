@@ -64,7 +64,7 @@ class InternshipServiceTest {
         when(repository.lockOwn(7, 20)).thenReturn(true);
         when(repository.hasHistory(20)).thenReturn(true);
         assertThatThrownBy(() -> service.delete(42, 20)).isInstanceOf(InternshipException.class)
-                .hasMessageContaining("close or archive");
+                .hasMessageContaining("zatvoriti ili arhivirati");
         verify(repository, never()).delete(anyLong(), anyLong());
     }
 

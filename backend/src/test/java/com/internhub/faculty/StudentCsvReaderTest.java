@@ -24,7 +24,7 @@ class StudentCsvReaderTest {
         assertThat(reader.read(file(HEADER.replace("username", "Username") + validRow())).errors()).hasSize(1);
         assertThat(reader.read(file(HEADER + "one,password-123,index,First,Last\r\n")).errors().getFirst().row()).isEqualTo(2);
         assertThat(reader.read(file(HEADER + "\r\n")).errors().getFirst().row()).isEqualTo(2);
-        assertThat(reader.read(file(HEADER)).errors().getFirst().message()).contains("at least one");
+        assertThat(reader.read(file(HEADER)).errors().getFirst().message()).contains("najmanje jedan");
         assertThat(reader.read(file(" ")).errors()).isNotEmpty();
     }
 
@@ -32,7 +32,7 @@ class StudentCsvReaderTest {
     void rejectsInvalidUtf8SizeAndRowLimits() {
         var invalidUtf8 = new MockMultipartFile("file", "students.csv", "text/csv", new byte[] {(byte) 0xC3, 0x28});
         assertThat(reader.read(invalidUtf8).errors().getFirst().message()).contains("UTF-8");
-        assertThat(new StudentCsvReader(10, 100).read(file(HEADER)).errors().getFirst().message()).contains("size limit");
+        assertThat(new StudentCsvReader(10, 100).read(file(HEADER)).errors().getFirst().message()).contains("dozvoljene veličine");
         assertThat(new StudentCsvReader(1048576, 1).read(file(HEADER + validRow() + validRow())).errors().getFirst().row()).isEqualTo(3);
     }
 

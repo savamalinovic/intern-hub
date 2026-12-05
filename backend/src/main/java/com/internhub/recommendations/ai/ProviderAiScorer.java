@@ -32,7 +32,7 @@ public final class ProviderAiScorer implements AiScorer {
     @Override public String model() { return settings.model(); }
 
     @Override public List<Score> score(String cvText, List<InternshipInput> internships) {
-        if (!configured()) throw new RecommendationException(HttpStatus.SERVICE_UNAVAILABLE, "AI_NOT_CONFIGURED", "Recommendations are temporarily unavailable");
+        if (!configured()) throw new RecommendationException(HttpStatus.SERVICE_UNAVAILABLE, "AI_NOT_CONFIGURED", "Preporuke trenutno nisu dostupne");
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(settings.totalTimeoutSeconds());
         // Plan every request before any external call: no oversized record is silently omitted.
         var batches = AiProtocol.batches(settings, cvText, internships);
@@ -74,13 +74,13 @@ public final class ProviderAiScorer implements AiScorer {
             int status = response.statusCode();
             if (status == 200) return response.body();
             if (status == 401 || status == 403)
-                throw new RecommendationException(HttpStatus.SERVICE_UNAVAILABLE, "AI_AUTH_REQUIRED", "The AI service is not available with the current configuration");
+                throw new RecommendationException(HttpStatus.SERVICE_UNAVAILABLE, "AI_AUTH_REQUIRED", "AI servis nije dostupan sa trenutnim podešavanjima");
             int wait = status == 429 ? retryAfter(response) : 1;
             if ((status == 429 || status == 502 || status == 503 || status == 504)
                     && attempt < settings.maxRetries() && wait <= settings.retryMaxWaitSeconds() && pause(wait, deadline)) continue;
-            if (status == 429) throw new RecommendationException(HttpStatus.TOO_MANY_REQUESTS, "AI_RATE_LIMITED", "The AI service limit was reached; try again later", wait);
-            if (status == 413) throw new RecommendationException(HttpStatus.PAYLOAD_TOO_LARGE, "AI_INPUT_TOO_LARGE", "CV or internship text exceeds the selected AI request limit");
-            if (status == 404) throw new RecommendationException(HttpStatus.SERVICE_UNAVAILABLE, "AI_MODEL_UNAVAILABLE", "The selected AI service is temporarily unavailable");
+            if (status == 429) throw new RecommendationException(HttpStatus.TOO_MANY_REQUESTS, "AI_RATE_LIMITED", "Dostignuto je ograničenje AI servisa. Pokušajte kasnije", wait);
+            if (status == 413) throw new RecommendationException(HttpStatus.PAYLOAD_TOO_LARGE, "AI_INPUT_TOO_LARGE", "Tekst biografije ili prakse prelazi ograničenje izabranog AI servisa");
+            if (status == 404) throw new RecommendationException(HttpStatus.SERVICE_UNAVAILABLE, "AI_MODEL_UNAVAILABLE", "Izabrani AI servis trenutno nije dostupan");
             if (status == 400 || (status >= 200 && status < 500)) throw AiProtocol.invalidResponse();
             throw unavailable();
         }
@@ -102,10 +102,10 @@ public final class ProviderAiScorer implements AiScorer {
         }
     }
     private static RecommendationException unavailable() {
-        return new RecommendationException(HttpStatus.SERVICE_UNAVAILABLE, "AI_UNAVAILABLE", "The AI service is temporarily unavailable");
+        return new RecommendationException(HttpStatus.SERVICE_UNAVAILABLE, "AI_UNAVAILABLE", "AI servis trenutno nije dostupan");
     }
     private static RecommendationException timeout() {
-        return new RecommendationException(HttpStatus.GATEWAY_TIMEOUT, "AI_TIMEOUT", "The AI service did not respond in time; try again later");
+        return new RecommendationException(HttpStatus.GATEWAY_TIMEOUT, "AI_TIMEOUT", "AI servis nije odgovorio na vrijeme. Pokušajte kasnije");
     }
     private static final class BodyLimitException extends IOException {}
     private static final class LimitedBody implements HttpResponse.BodySubscriber<byte[]> {

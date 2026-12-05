@@ -1,3 +1,12 @@
 username,password,indexNumber,firstName,lastName,email
-sample.jordan,TestStudent123!,SAMPLE-001,Jordan,Example,jordan.example@example.test
-sample.taylor,TestStudent123!,SAMPLE-002,Taylor,Example,taylor.example@example.test
+student.milica,InternHub123!,2025/002,Milica,Petrović,milica.petrovic@example.test
+student.jelena,InternHub123!,2025/003,Jelena,Jović,jelena.jovic@example.test
+student.sara,InternHub123!,2025/004,Sara,Nikolić,sara.nikolic@example.test
+student.ivana,InternHub123!,2025/005,Ivana,Kovačević,ivana.kovacevic@example.test
+student.marija,InternHub123!,2025/006,Marija,Savić,marija.savic@example.test
+student.nikola,InternHub123!,2025/007,Nikola,Petrović,nikola.petrovic@example.test
+student.marko,InternHub123!,2025/008,Marko,Jovanović,marko.jovanovic@example.test
+student.luka,InternHub123!,2025/009,Luka,Đurić,luka.djuric@example.test
+student.stefan,InternHub123!,2025/010,Stefan,Ilić,stefan.ilic@example.test
+student.aleksa,InternHub123!,2025/011,Aleksa,Vuković,aleksa.vukovic@example.test
+student.nemanja,InternHub123!,2025/012,Nemanja,Babić,nemanja.babic@example.test

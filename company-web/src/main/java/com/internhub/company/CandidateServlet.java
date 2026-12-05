@@ -83,7 +83,7 @@ public class CandidateServlet extends HttpServlet {
             var result = client.mutate("POST", "/api/company/applications/" + applicationId + "/decision", Map.of("status", decision));
             if (result.status() == 409) {
                 redirect(req, resp, internshipId, page.intValue(), true,
-                        "This application has already been decided. The list has been refreshed; no decision was changed.");
+                        "O prijavi je već odlučeno. Lista je osvježena, a odluka nije promijenjena.");
                 return;
             }
             if (!status(req, resp, result.status())) return;
@@ -91,7 +91,7 @@ public class CandidateServlet extends HttpServlet {
                     || result.body().path("internship").path("id").asLong() < 1) { resp.sendError(503); return; }
             long actualInternshipId = result.body().path("internship").path("id").asLong();
             redirect(req, resp, actualInternshipId, actualInternshipId == internshipId ? page.intValue() : 0, false,
-                    "ACCEPTED".equals(decision) ? "Application accepted." : "Application rejected.");
+                    "ACCEPTED".equals(decision) ? "Prijava je prihvaćena." : "Prijava je odbijena.");
         } catch (IOException ex) { failure(req, resp, ex); }
     }
     private void redirect(HttpServletRequest req, HttpServletResponse resp, long internshipId, int page, boolean conflict, String message) {
@@ -101,13 +101,13 @@ public class CandidateServlet extends HttpServlet {
     }
     private void failure(HttpServletRequest req, HttpServletResponse resp, IOException exception) throws IOException {
         if (exception instanceof BackendAuthClient.BackendException backend && !status(req, resp, backend.status)) return;
-        resp.sendError(503, "The portal is temporarily unavailable. Please try again.");
+        resp.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo.");
     }
     private boolean status(HttpServletRequest req, HttpServletResponse resp, int status) throws IOException {
         if (status == 200) return true;
         if (status == 401) { req.getSession().invalidate(); resp.sendRedirect(req.getContextPath() + "/login"); }
         else if (status == 404 || status == 403) resp.sendError(status);
-        else resp.sendError(503, "The portal is temporarily unavailable. Please try again.");
+        else resp.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo.");
         return false;
     }
 }

@@ -70,15 +70,15 @@ public class TrackingService {
     @Transactional
     public Entry saveEntry(long accountId, long applicationId, LocalDate weekStart, EntryRequest request) {
         week(weekStart);
-        if (request == null) throw TrackingException.invalid("Weekly entry is required");
+        if (request == null) throw TrackingException.invalid("Unesite sedmične aktivnosti");
         revision(request.revision(), true);
-        String activities = text(request.activities(), "Activities", true, maxActivitiesLength);
+        String activities = text(request.activities(), "Aktivnosti", true, maxActivitiesLength);
         Practice practice = practice(Role.STUDENT, accountId, applicationId, true);
         LocalDate weekEnd;
         try { weekEnd = weekStart.plusDays(6); }
-        catch (DateTimeException exception) { throw TrackingException.invalid("Week is outside the supported date range"); }
+        catch (DateTimeException exception) { throw TrackingException.invalid("Sedmica je izvan dozvoljenog raspona datuma"); }
         if (weekStart.isAfter(practice.endDate()) || weekEnd.isBefore(practice.startDate()))
-            throw TrackingException.invalid("The week must overlap the internship period");
+            throw TrackingException.invalid("Sedmica mora obuhvatati najmanje jedan dan trajanja prakse");
         EntryRequest valid = new EntryRequest(activities, request.revision());
         int nextRevision = repository.nextDiaryRevision(applicationId).orElseThrow(TrackingException::stale);
         return (valid.revision() == 0 ? repository.insertEntry(applicationId, weekStart, activities, nextRevision)
@@ -94,12 +94,12 @@ public class TrackingService {
     @Transactional
     public Evaluation saveEvaluation(Role role, long accountId, long applicationId, EvaluationRequest request) {
         if (role != Role.COMPANY && role != Role.FACULTY) throw TrackingException.forbidden();
-        if (request == null) throw TrackingException.invalid("Evaluation is required");
+        if (request == null) throw TrackingException.invalid("Unesite ocjenu ili povratne informacije");
         revision(request.revision(), true);
-        String feedback = text(request.feedback(), "Feedback", role == Role.COMPANY, maxFeedbackLength);
+        String feedback = text(request.feedback(), "Povratne informacije", role == Role.COMPANY, maxFeedbackLength);
         Integer grade = request.grade();
         if ((role == Role.FACULTY && grade == null) || (grade != null && (grade < gradeMin || grade > gradeMax)))
-            throw TrackingException.invalid("Grade must be between " + gradeMin + " and " + gradeMax);
+            throw TrackingException.invalid("Ocjena mora biti između " + gradeMin + " i " + gradeMax);
         practice(role, accountId, applicationId, true);
         var valid = new EvaluationRequest(feedback, grade, request.revision());
         return (valid.revision() == 0 ? repository.insertEvaluation(role, accountId, applicationId, valid)
@@ -108,33 +108,33 @@ public class TrackingService {
 
     private Practice practice(Role role, long accountId, long applicationId, boolean lock) {
         if (role == null) throw TrackingException.forbidden();
-        if (accountId < 1 || applicationId < 1) throw TrackingException.invalid("Identifiers must be positive");
+        if (accountId < 1 || applicationId < 1) throw TrackingException.invalid("Identifikatori moraju biti pozitivni");
         return repository.practice(role, accountId, applicationId, lock).orElseThrow(TrackingException::missing);
     }
     private Query query(Role role, int page, Integer requestedSize, String search) {
         if (role == null) throw TrackingException.forbidden();
         int size = requestedSize == null ? defaultPageSize : requestedSize;
         if (page < 0 || size < 1 || size > maxPageSize)
-            throw TrackingException.invalid("Page must be nonnegative and size must be between 1 and " + maxPageSize);
-        String value = role == Role.STUDENT ? text(search, "Search", false, maxQueryLength) : "";
-        if (value.codePoints().anyMatch(Character::isISOControl)) throw TrackingException.invalid("Search contains unsupported characters");
+            throw TrackingException.invalid("Broj stranice mora biti nenegativan, a broj stavki po stranici između 1 i " + maxPageSize);
+        String value = role == Role.STUDENT ? text(search, "Pretraga", false, maxQueryLength) : "";
+        if (value.codePoints().anyMatch(Character::isISOControl)) throw TrackingException.invalid("Pretraga sadrži nedozvoljene znakove");
         return new Query(page, size, value);
     }
     private static void week(LocalDate weekStart) {
         if (weekStart == null || weekStart.getDayOfWeek() != DayOfWeek.MONDAY || weekStart.getYear() < 1 || weekStart.getYear() > 9999)
-            throw TrackingException.invalid("Week start must be a Monday in the supported date range");
+            throw TrackingException.invalid("Početak sedmice mora biti ponedjeljak u dozvoljenom rasponu datuma");
     }
     private static void revision(Integer value, boolean allowZero) {
-        if (value == null || value < (allowZero ? 0 : 1)) throw TrackingException.invalid("A valid revision is required");
+        if (value == null || value < (allowZero ? 0 : 1)) throw TrackingException.invalid("Potrebna je ispravna revizija zapisa");
     }
     private static String text(String input, String label, boolean required, int maximum) {
         String value = input == null ? "" : input.strip();
         if ((required && value.isEmpty()) || value.codePointCount(0, value.length()) > maximum)
-            throw TrackingException.invalid(label + " must " + (required ? "contain text and " : "") + "be at most " + maximum + " characters");
+            throw TrackingException.invalid(label + ": unos mora " + (required ? "sadržati tekst i " : "") + "imati najviše " + maximum + " znakova");
         for (int at = 0; at < value.length();) {
             int point = value.codePointAt(at);
             if ((Character.isISOControl(point) && point != '\n' && point != '\r' && point != '\t') || (point >= 0xD800 && point <= 0xDFFF))
-                throw TrackingException.invalid(label + " contains unsupported characters");
+                throw TrackingException.invalid(label + ": sadrži nedozvoljene znakove");
             at += Character.charCount(point);
         }
         return value;

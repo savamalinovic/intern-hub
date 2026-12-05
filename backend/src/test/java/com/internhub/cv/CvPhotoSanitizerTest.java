@@ -55,14 +55,14 @@ class CvPhotoSanitizerTest {
         // ImageReader can read IHDR dimensions without inflating pixel data or checking its CRC.
         png[16] = 0x7f; png[17] = (byte) 0xff; png[18] = (byte) 0xff; png[19] = (byte) 0xff;
         assertThatThrownBy(() -> sanitize(png, "image/png")).isInstanceOf(CvException.class)
-                .hasMessageContaining("dimensions");
+                .hasMessageContaining("Dimenzije");
     }
     @Test
     void rejectsOversizedInputsAndConfiguredPixelLimit() throws Exception {
         assertThatThrownBy(() -> sanitize(new byte[2097153], "image/png")).isInstanceOf(CvException.class)
                 .extracting(e -> ((CvException) e).status().value()).isEqualTo(413);
         var upload = new MockMultipartFile("photo", "image.png", "image/png", image("PNG", 5, 5));
-        assertThatThrownBy(() -> sanitizer.sanitize(upload, 2097152, 2048, 24)).isInstanceOf(CvException.class).hasMessageContaining("dimensions");
+        assertThatThrownBy(() -> sanitizer.sanitize(upload, 2097152, 2048, 24)).isInstanceOf(CvException.class).hasMessageContaining("Dimenzije");
     }
     private CvModels.Photo sanitize(byte[] bytes, String type) {
         return sanitizer.sanitize(new MockMultipartFile("photo", "ignored-name.exe", type, bytes), 2097152, 2048, 4194304);

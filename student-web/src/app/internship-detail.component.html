@@ -1,39 +1,39 @@
 <section class="workspace internship-workspace">
-  <p><a class="text-link" [routerLink]="history ? '/applications' : fromRecommendations ? '/recommendations' : '/internships'" [queryParams]="backQuery">{{ history ? 'Back to my applications' : fromRecommendations ? 'Back to recommendations' : 'Back to internships' }}</a></p>
-  @if (submitted) { <p class="success-notice" role="status">Application submitted. You can follow its status here.</p> }
+  <p><a class="text-link" [routerLink]="history ? '/applications' : fromRecommendations ? '/recommendations' : '/internships'" [queryParams]="backQuery">{{ history ? 'Nazad na moje prijave' : fromRecommendations ? 'Nazad na preporuke' : 'Nazad na prakse' }}</a></p>
+  @if (submitted) { <p class="success-notice" role="status">Prijava je poslata.</p> }
   @if (error()) {
-    <div class="alert" role="alert"><p>{{ error() }}</p><button class="secondary" type="button" (click)="refresh()" [disabled]="loading() || applying()">Reload details</button></div>
+    <div class="alert" role="alert"><p>{{ error() }}</p><button class="secondary" type="button" (click)="refresh()" [disabled]="loading() || applying()">Učitaj detalje ponovo</button></div>
   }
   <div [attr.aria-busy]="loading()">
-    @if (loading()) { <p role="status" class="loading-copy">Loading details…</p> }
+    @if (loading()) { <p role="status" class="loading-copy">Učitavanje detalja…</p> }
     @if (detail(); as data) {
       <div class="workspace-heading">
-        <div><p class="eyebrow">{{ history ? 'MY APPLICATION' : 'AVAILABLE INTERNSHIP' }}</p><h1>{{ data.internship.title }}</h1><p>{{ data.internship.companyName }}</p></div>
+        <div><h1>{{ data.internship.title }}</h1><p>{{ data.internship.companyName }}</p></div>
       </div>
-      @if (!data.internship.available) { <p class="notice" role="status">This internship is no longer available in the catalog. Your application and decision remain saved.</p> }
+      @if (!data.internship.available) { <p class="notice" role="status">Praksa više nije dostupna. Prijava i odluka su sačuvane.</p> }
       <article class="internship-detail-card">
-        <h2>Internship details</h2>
-        <dl class="internship-facts"><div><dt>Company</dt><dd>{{ data.internship.companyName }}</dd></div><div><dt>Starts</dt><dd>{{ data.internship.startDate | date:'d MMMM y' }}</dd></div><div><dt>Ends</dt><dd>{{ data.internship.endDate | date:'d MMMM y' }}</dd></div></dl>
-        <h3>Technologies</h3><div class="technology-list">@for (technology of data.internship.technologies; track technology) { <span class="technology">{{ technology }}</span> } @empty { <p>Not specified.</p> }</div>
-        <h3>Description</h3><p class="preserve">{{ data.internship.description }}</p>
-        <h3>Additional requirements</h3><p class="preserve">{{ data.internship.requirements || 'No additional requirements specified.' }}</p>
+        <h2>Detalji prakse</h2>
+        <dl class="internship-facts"><div><dt>Kompanija</dt><dd>{{ data.internship.companyName }}</dd></div><div><dt>Početak</dt><dd>{{ data.internship.startDate | date:'d MMMM y' }}</dd></div><div><dt>Završetak</dt><dd>{{ data.internship.endDate | date:'d MMMM y' }}</dd></div></dl>
+        <h3>Tehnologije</h3><div class="technology-list">@for (technology of data.internship.technologies; track technology) { <span class="technology">{{ technology }}</span> } @empty { <p>Nije navedeno.</p> }</div>
+        <h3>Opis</h3><p class="preserve">{{ data.internship.description }}</p>
+        <h3>Dodatni uslovi</h3><p class="preserve">{{ data.internship.requirements || 'Nema dodatnih uslova.' }}</p>
       </article>
       <section class="application-panel" aria-labelledby="application-heading">
-        <h2 id="application-heading">{{ history ? 'Your application' : 'Apply for this internship' }}</h2>
+        <h2 id="application-heading">{{ history ? 'Moja prijava' : 'Prijava na praksu' }}</h2>
         @if (data.application?.status || data.internship.applicationStatus; as status) {
-          <p><span class="application-status" [class.accepted]="status === 'ACCEPTED'" [class.rejected]="status === 'REJECTED'">{{ status }}</span></p>
+          <p><span class="application-status" [class.accepted]="status === 'ACCEPTED'" [class.rejected]="status === 'REJECTED'">{{ statusLabel(status) }}</span></p>
           @if (data.application; as application) {
-            <dl class="application-facts"><div><dt>Applied</dt><dd>{{ application.appliedAt | date:'d MMMM y, HH:mm' }}</dd></div>@if (application.decidedAt) { <div><dt>Decision recorded</dt><dd>{{ application.decidedAt | date:'d MMMM y, HH:mm' }}</dd></div> }</dl>
+            <dl class="application-facts"><div><dt>Datum prijave</dt><dd>{{ application.appliedAt | date:'d MMMM y, HH:mm' }}</dd></div>@if (application.decidedAt) { <div><dt>Datum odluke</dt><dd>{{ application.decidedAt | date:'d MMMM y, HH:mm' }}</dd></div> }</dl>
           }
-          @if (status === 'PENDING') { <p>Your application is awaiting a company decision.</p> }
-          @if (status === 'ACCEPTED') { <p>The company accepted your application.</p><p><a class="text-link" [routerLink]="['/practices', data.application?.id || data.internship.applicationId]">Open practice diary</a></p> }
-          @if (status === 'REJECTED') { <p>The company declined your application. It remains available in your history.</p> }
-          @if (!history && (data.application?.id || data.internship.applicationId); as applicationId) { <a class="text-link" [routerLink]="['/applications', applicationId]">View my application</a> }
+          @if (status === 'PENDING') { <p>Čeka se odluka kompanije.</p> }
+          @if (status === 'ACCEPTED') { <p>Kompanija je prihvatila prijavu.</p><p><a class="text-link" [routerLink]="['/practices', data.application?.id || data.internship.applicationId]">Otvori dnevnik rada</a></p> }
+          @if (status === 'REJECTED') { <p>Kompanija je odbila prijavu. Prijava ostaje u istoriji.</p> }
+          @if (!history && (data.application?.id || data.internship.applicationId); as applicationId) { <a class="text-link" [routerLink]="['/applications', applicationId]">Pregled prijave</a> }
         } @else if (data.internship.available && !history) {
-          <p>The company can review your saved CV after you apply. You can submit one application to this internship.</p>
-          <p><a class="text-link" routerLink="/cv/preview">Review your saved CV</a> · <a class="text-link" routerLink="/cv">Edit your CV</a></p>
-          <button type="button" (click)="apply()" [disabled]="applying() || loading() || conflict()">{{ applying() ? 'Submitting…' : 'Apply for internship' }}</button>
-        } @else { <p>Applications are no longer available for this internship.</p> }
+          <p>Kompanija nakon prijave može pregledati vaš CV. Dozvoljena je jedna prijava po praksi.</p>
+          <p><a class="text-link" routerLink="/cv/preview">Pregled sačuvanog CV-a</a> · <a class="text-link" routerLink="/cv">Uredi CV</a></p>
+          <button type="button" (click)="apply()" [disabled]="applying() || loading() || conflict()">{{ applying() ? 'Slanje…' : 'Prijavi se na praksu' }}</button>
+        } @else { <p>Prijavljivanje na ovu praksu je završeno.</p> }
       </section>
     }
   </div>

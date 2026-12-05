@@ -58,7 +58,7 @@ class AuthenticationHttpTest {
                 "{\"id\":42,\"username\":\"student.test\",\"role\":\"STUDENT\"}"));
         assertThat(sessionId()).isNotEqualTo(originalSession);
         assertThat(get("/api/auth/me").statusCode()).isEqualTo(200);
-        assertThat(get("/api/student/dashboard").body()).contains("Student workspace");
+        assertThat(get("/api/student/dashboard").body()).contains("Studentski nalog");
         assertThat(get("/api/faculty/dashboard").statusCode()).isEqualTo(403);
         assertThat(get("/api/company/dashboard").statusCode()).isEqualTo(403);
         assertThat(get("/api/unknown").statusCode()).isEqualTo(403);

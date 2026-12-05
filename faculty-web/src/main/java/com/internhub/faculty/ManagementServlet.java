@@ -36,11 +36,11 @@ public class ManagementServlet extends HttpServlet {
         if (code == 400 || code == 404 || code == 409) {
             res.setStatus(code);
             String error = result.body() == null ? "" : result.body().path("error").asText("");
-            req.setAttribute("error", error.isBlank() ? "The request could not be completed. Check the details and try again." : error);
+            req.setAttribute("error", error.isBlank() ? "Zahtjev nije izvršen. Provjerite podatke i pokušajte ponovo." : error);
             if (result.body() != null && result.body().path("errors").isArray()) req.setAttribute("rowErrors", MAPPER.convertValue(result.body().path("errors"), java.util.List.class));
             return false;
         }
-        res.sendError(503, "The portal is temporarily unavailable. Please try again."); return false;
+        res.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo."); return false;
     }
     private boolean stopped(HttpServletResponse res) { return res.isCommitted() || res.getStatus() == 403 || res.getStatus() >= 500 || res.getStatus() == 302; }
     private long id(HttpServletRequest req) { try { long id = Long.parseLong(req.getParameter("id")); return id > 0 ? id : -1; } catch (Exception ex) { return -1; } }
@@ -71,7 +71,7 @@ public class ManagementServlet extends HttpServlet {
     }
     private void backendException(HttpServletRequest req, HttpServletResponse res, BackendAuthClient.BackendException ex) throws IOException {
         if (ex.status == 401) { req.getSession().invalidate(); res.sendRedirect(req.getContextPath() + "/login"); }
-        else if (ex.status == 403) res.sendError(403); else res.sendError(503, "The portal is temporarily unavailable. Please try again.");
+        else if (ex.status == 403) res.sendError(403); else res.sendError(503, "Portal je privremeno nedostupan. Pokušajte ponovo.");
     }
     private boolean validFields(Map<String, Object> values, String[] fields) {
         Map<String, Integer> limits = Map.of("username", 100, "password", 72, "indexNumber", 40, "firstName", 100, "lastName", 100, "name", 200, "email", 254, "description", 10000, "address", 300);
@@ -90,19 +90,19 @@ public class ManagementServlet extends HttpServlet {
             String path = req.getServletPath();
             if (path.equals("/students/import")) {
                 Part file = req.getPart("file");
-                if (file == null || file.getSize() == 0 || file.getSize() > uploadLimit) { res.setStatus(400); req.setAttribute("error", "Choose a CSV file no larger than 1 MB."); view(req, res, "import"); return; }
+                if (file == null || file.getSize() == 0 || file.getSize() > uploadLimit) { res.setStatus(400); req.setAttribute("error", "Izaberite CSV datoteku do 1 MB."); view(req, res, "import"); return; }
                 BackendAuthClient.Result result; try (var in = file.getInputStream()) { result = client(req).upload("/api/faculty/students/import", in.readAllBytes()); }
                 if (!status(req, res, result)) { if (!stopped(res)) view(req, res, "import"); return; }
-                req.getSession().setAttribute("flash", "Imported " + result.body().path("imported").asInt() + " students."); res.sendRedirect(req.getContextPath() + "/students"); return;
+                req.getSession().setAttribute("flash", "Uvezeno studenata: " + result.body().path("imported").asInt() + "."); res.sendRedirect(req.getContextPath() + "/students"); return;
             }
             if (path.equals("/students/delete") || path.equals("/companies/status")) {
                 long id = id(req); if (id < 0) { res.sendError(400); return; }
                 boolean deletion = path.equals("/students/delete");
-                if (deletion && !"yes".equals(req.getParameter("confirm"))) { res.sendError(400, "Confirm the deletion first."); return; }
+                if (deletion && !"yes".equals(req.getParameter("confirm"))) { res.sendError(400, "Prvo potvrdite brisanje."); return; }
                 String active = req.getParameter("active"); if (!deletion && !"true".equals(active) && !"false".equals(active)) { res.sendError(400); return; }
                 BackendAuthClient.Result result = client(req).mutate(deletion ? "DELETE" : "PATCH", "/api/faculty/" + (deletion ? "students/" : "companies/") + id + (deletion ? "" : "/status"), deletion ? null : Map.of("active", Boolean.parseBoolean(active)));
                 if (!status(req, res, result)) { if (!stopped(res)) view(req, res, "error"); return; }
-                req.getSession().setAttribute("flash", deletion ? "Student deleted." : "Company status updated."); res.sendRedirect(req.getContextPath() + (deletion ? "/students" : "/companies")); return;
+                req.getSession().setAttribute("flash", deletion ? "Student je obrisan." : "Status kompanije je izmijenjen."); res.sendRedirect(req.getContextPath() + (deletion ? "/students" : "/companies")); return;
             }
             boolean company = path.equals("/companies/new"), editing = path.equals("/students/edit");
             if (!company && !editing && !path.equals("/students/new")) { res.sendError(405); return; }
@@ -113,11 +113,11 @@ public class ManagementServlet extends HttpServlet {
             if (company) values.put("active", "true".equals(req.getParameter("active")));
             req.setAttribute("kind", company ? "companies" : "students"); req.setAttribute("editing", editing);
             Map<String,Object> display = new LinkedHashMap<>(values); display.remove("password"); if (editing) display.put("id", id); req.setAttribute("values", display);
-            if (!validFields(values, fields)) { res.setStatus(400); req.setAttribute("error", "Check all required fields. Passwords must contain 8–72 characters and at most 72 UTF-8 bytes."); view(req, res, "form"); return; }
+            if (!validFields(values, fields)) { res.setStatus(400); req.setAttribute("error", "Provjerite obavezna polja. Lozinka mora imati 8–72 znaka i najviše 72 UTF-8 bajta."); view(req, res, "form"); return; }
             BackendAuthClient.Result result = client(req).mutate(editing ? "PUT" : "POST", "/api/faculty/" + (company ? "companies" : "students") + (editing ? "/" + id : ""), values);
             if (!status(req, res, result)) { if (!stopped(res)) view(req, res, "form"); return; }
-            req.getSession().setAttribute("flash", editing ? "Student updated." : company ? "Company created." : "Student created."); res.sendRedirect(req.getContextPath() + (company ? "/companies" : "/students"));
-        } catch (IllegalStateException ex) { res.setStatus(400); req.setAttribute("error", "The uploaded file is too large. The limit is 1 MB."); view(req, res, "import"); }
+            req.getSession().setAttribute("flash", editing ? "Podaci o studentu su izmijenjeni." : company ? "Kompanija je dodata." : "Student je dodat."); res.sendRedirect(req.getContextPath() + (company ? "/companies" : "/students"));
+        } catch (IllegalStateException ex) { res.setStatus(400); req.setAttribute("error", "Datoteka je prevelika. Ograničenje je 1 MB."); view(req, res, "import"); }
         catch (BackendAuthClient.BackendException ex) { backendException(req, res, ex); }
     }
 }

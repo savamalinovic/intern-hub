@@ -10,6 +10,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Component;
 /** Renders a CV using embedded fonts and only the supplied, locally stored data. */
 @Component
 public class CvPdfRenderer {
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     public byte[] render(Cv cv, Photo photo) throws IOException {
         try (PDDocument document = new PDDocument();
              InputStream regular = getClass().getResourceAsStream("/fonts/DejaVuSans.ttf");
@@ -31,29 +33,29 @@ public class CvPdfRenderer {
             Layout out = new Layout(document, font, strong, cv.firstName() + " " + cv.lastName());
             try {
                 out.start();
-                out.text("Europass Curriculum Vitae", strong, 14, new Color(30, 80, 140), 400);
+                out.text("Europass biografija", strong, 14, new Color(30, 80, 140), 400);
                 if (photo != null) out.photo(photo);
                 out.text(cv.firstName() + " " + cv.lastName(), strong, 19, new Color(20, 50, 90), 390);
                 out.text(join(" | ", cv.email(), cv.phone()), font, 10, Color.DARK_GRAY, 390);
                 out.text(join(" | ", cv.address(), cv.indexNumber()), font, 10, Color.DARK_GRAY, 390);
                 out.y = Math.min(out.y, 688);
-                out.section("ABOUT ME");
+                out.section("O MENI");
                 out.text(cv.summary(), font, 10, Color.DARK_GRAY, out.width());
-                out.section("WORK EXPERIENCE");
+                out.section("RADNO ISKUSTVO");
                 for (Experience item : cv.experience()) {
-                    out.entry(("INTERNSHIP".equals(item.type()) ? "Internship" : "Work") + " | " + dates(item.startDate(), item.endDate()), item.position(), item.organization(), item.description());
+                    out.entry(("INTERNSHIP".equals(item.type()) ? "Praksa" : "Rad") + " | " + dates(item.startDate(), item.endDate()), item.position(), item.organization(), item.description());
                 }
-                out.section("EDUCATION AND TRAINING");
+                out.section("OBRAZOVANJE I USAVRŠAVANJE");
                 for (Education item : cv.education()) {
-                    out.entry(("TRAINING".equals(item.type()) ? "Training" : "Education") + " | " + dates(item.startDate(), item.endDate()), item.qualification(), item.institution(), item.description());
+                    out.entry(("TRAINING".equals(item.type()) ? "Usavršavanje" : "Obrazovanje") + " | " + dates(item.startDate(), item.endDate()), item.qualification(), item.institution(), item.description());
                 }
-                out.section("PERSONAL SKILLS");
+                out.section("VJEŠTINE");
                 for (Skill item : cv.skills()) {
                     out.text(item.name(), strong, 11, Color.DARK_GRAY, out.width());
                     out.text(item.description(), font, 10, Color.DARK_GRAY, out.width());
                     out.gap(5);
                 }
-                out.section("INTERESTS");
+                out.section("INTERESOVANJA");
                 for (String interest : cv.interests()) out.text(interest, font, 10, Color.DARK_GRAY, out.width());
             } finally { out.close(); }
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -66,7 +68,7 @@ public class CvPdfRenderer {
         return java.util.Arrays.stream(values).filter(v -> v != null && !v.isBlank()).collect(java.util.stream.Collectors.joining(separator));
     }
     private static String dates(LocalDate start, LocalDate end) {
-        return (start == null ? "" : start.toString()) + " – " + (end == null ? "Present" : end.toString());
+        return (start == null ? "" : start.format(DATE)) + " – " + (end == null ? "Trenutno" : end.format(DATE));
     }
 
     private static final class Layout implements AutoCloseable {
@@ -93,7 +95,7 @@ public class CvPdfRenderer {
                 draw(label, bold, 9, BLUE, LEFT, y);
                 y -= 24;
             }
-            draw("Page " + pageNumber, font, 9, Color.GRAY, LEFT, 30);
+            draw("Stranica " + pageNumber, font, 9, Color.GRAY, LEFT, 30);
         }
         void photo(Photo photo) throws IOException {
             PDImageXObject image = PDImageXObject.createFromByteArray(doc, photo.bytes(), "photo");

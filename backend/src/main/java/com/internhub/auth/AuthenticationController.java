@@ -45,7 +45,7 @@ public class AuthenticationController {
                 || login.password() == null || login.password().isEmpty()
                 || login.password().length() > 128
                 || login.password().getBytes(StandardCharsets.UTF_8).length > 72 || login.role() == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Invalid login request"));
+            return ResponseEntity.badRequest().body(Map.of("error", "Neispravan zahtjev za prijavu"));
         }
         Authentication authentication;
         try {
@@ -79,12 +79,12 @@ public class AuthenticationController {
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<Map<String, String>> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(Map.of("error", "Unauthorized"));
+                .body(Map.of("error", "Prijavite se ponovo"));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, String>> malformedLogin() {
-        return ResponseEntity.badRequest().body(Map.of("error", "Invalid login request"));
+        return ResponseEntity.badRequest().body(Map.of("error", "Neispravan zahtjev za prijavu"));
     }
 
     public record LoginRequest(String username, String password, Role role) {

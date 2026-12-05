@@ -40,19 +40,19 @@ public class RecommendationSnapshots {
         Snapshot current = read(original.accountId(), true);
         if (current.studentId() != original.studentId() || current.cvRevision() != original.cvRevision()
                 || !current.fingerprint().equals(original.fingerprint()))
-            throw new RecommendationException(HttpStatus.CONFLICT, "SOURCE_CHANGED", "Your CV or the internship catalog changed. Try again.");
+            throw new RecommendationException(HttpStatus.CONFLICT, "SOURCE_CHANGED", "Biografija ili oglasi za praksu su izmijenjeni. Pokušajte ponovo.");
         if (current.cached().isEmpty())
             repository.insert(current.studentId(), current.cvRevision(), current.fingerprint(), scorer.provider(), scorer.model(), scores);
     }
 
     private Snapshot read(long accountId, boolean lock) {
         long studentId = cvs.studentForAccount(accountId, lock).orElseThrow(() ->
-                new RecommendationException(HttpStatus.NOT_FOUND, "STUDENT_NOT_FOUND", "Student profile was not found"));
+                new RecommendationException(HttpStatus.NOT_FOUND, "STUDENT_NOT_FOUND", "Podaci o studentu nisu pronađeni"));
         var cv = cvs.read(studentId).orElseThrow(() ->
-                new RecommendationException(HttpStatus.NOT_FOUND, "STUDENT_NOT_FOUND", "Student profile was not found"));
+                new RecommendationException(HttpStatus.NOT_FOUND, "STUDENT_NOT_FOUND", "Podaci o studentu nisu pronađeni"));
         List<InternshipInput> catalog = repository.catalog(LocalDate.now(clock), maximumCatalog);
         if (catalog.size() > maximumCatalog)
-            throw new RecommendationException(HttpStatus.PAYLOAD_TOO_LARGE, "CATALOG_TOO_LARGE", "The internship catalog is too large for one recommendation run.");
+            throw new RecommendationException(HttpStatus.PAYLOAD_TOO_LARGE, "CATALOG_TOO_LARGE", "Broj oglasa je prevelik za jednu izradu preporuka.");
         String fingerprint = RecommendationFingerprint.of(catalog, scorer.provider(), scorer.model(), promptVersion);
         var cached = cv.revision() == 0 ? Optional.<Run>empty()
                 : repository.cached(studentId, cv.revision(), fingerprint, scorer.provider(), scorer.model());
